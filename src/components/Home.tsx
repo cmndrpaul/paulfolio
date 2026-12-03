@@ -58,7 +58,14 @@ export default function Home() {
             <MagneticLink className="portfolio-button portfolio-button--accent" href="#projects">
               Explore projects <ArrowUpRight size={16} aria-hidden="true" />
             </MagneticLink>
-            <a className="portfolio-button" href="#services">See services</a>
+            <a
+              className="portfolio-button"
+              href="/JOHNPAULGONZAGA%20-%20RESUME.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open CV
+            </a>
           </div>
         </div>
       </section>
