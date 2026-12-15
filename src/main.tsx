@@ -10,6 +10,7 @@ import './styles/contact-grid.css'
 import './styles/apple.css'
 import './styles/portfolio.css'
 import './styles/contributions.css'
+import './styles/workflow.css'
 
 const StandaloneRoutes = lazy(() => import('./StandaloneRoutes'))
 const pathname = window.location.pathname.replace(/\/+$/, '').toLowerCase()

@@ -1,0 +1,433 @@
+/* ============================================
+   HOW I WORK - n8n-style workflow canvas
+   One 4.5s loop drives every animation below. Timeline (% of the loop):
+     Understand  runs  3-20, succeeds 20-23
+     wire 1      pulse 20-34 (head reaches node 2 at ~32)
+     Create      runs 32-48, succeeds 48-51
+     wire 2      pulse 48-62 (head reaches node 3 at ~60)
+     Deliver     runs 60-76, succeeds 76-79, "Success" badge 78-92
+     everything  resets 92-98
+   Geometry is fixed in px (see WorkflowProcess.tsx): nodes are 92px tall with
+   ports at y=46, the horizontal gap is 64px and node 2 sits 40px lower.
+   ============================================ */
+
+.flow-canvas {
+  --flow-loop: 4.5s;
+  --flow-run: #0E9AAE;
+  --flow-ok: #2E9E6B;
+  --flow-ok-ink: #1E7A51;
+  --flow-wire: var(--line-strong);
+  --flow-dot: color-mix(in srgb, var(--navy) 18%, transparent);
+  --flow-port: color-mix(in srgb, var(--navy) 42%, var(--white));
+  --flow-drop: 0 10px 20px -14px rgba(4, 7, 15, .55);
+  --flow-run-soft: color-mix(in srgb, var(--flow-run) 24%, transparent);
+  --flow-run-glow: color-mix(in srgb, var(--flow-run) 45%, transparent);
+  --flow-sh-idle: 0 0 0 0 transparent, 0 0 0 0 transparent, var(--flow-drop);
+  --flow-sh-run: 0 0 0 4px var(--flow-run-soft), 0 0 26px 0 var(--flow-run-glow), var(--flow-drop);
+  --flow-sh-ok: 0 0 0 1px var(--flow-ok), 0 0 0 0 transparent, var(--flow-drop);
+
+  container-type: inline-size;
+  position: relative;
+  margin-top: clamp(24px, 4vw, 44px); /* same gap as .portfolio-heading leaves above the service cards */
+  padding: clamp(14px, 2.2vw, 22px);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-card);
+  background-color: var(--paper);
+  background-image: radial-gradient(circle, var(--flow-dot) 1px, transparent 1.5px);
+  background-size: 20px 20px;
+  background-position: 10px 10px;
+}
+[data-theme='dark'] .flow-canvas {
+  --flow-run: #4DD7EA;
+  --flow-ok: #3DBB80;
+  --flow-ok-ink: #6ED9A5;
+  --flow-drop: 0 10px 20px -14px rgba(0, 0, 0, .9);
+}
+
+/* ---------- Canvas chrome ---------- */
+.flow-canvas__bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  line-height: 1;
+}
+.flow-canvas__name {
+  padding: 7px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--white);
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.flow-canvas__status { display: grid; justify-items: end; }
+.flow-canvas__status > span {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.flow-canvas__status i { width: 7px; height: 7px; border-radius: 50%; }
+.flow-canvas__status-run { color: var(--muted); }
+.flow-canvas__status-run i { background: var(--flow-run); }
+.flow-canvas__status-ok { color: var(--flow-ok-ink); opacity: 0; }
+.flow-canvas__status-ok i { background: var(--flow-ok); }
+
+.flow-canvas__controls { display: flex; align-items: center; gap: 10px; }
+/* Icon-only pause / resume, sitting right of the run status. */
+.flow-canvas__run {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--navy);
+}
+.flow-canvas__run svg { width: 13px; height: 13px; }
+.flow-canvas__run:focus-visible { border-radius: 50%; }
+@media (hover: hover) {
+  .flow-canvas__run:hover { border-color: var(--orange-ink); color: var(--orange-ink); }
+}
+
+/* ---------- Layout (wide: a row with node 2 staggered down) ---------- */
+.flow {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  column-gap: 64px;
+  padding: 48px 0 78px; /* bottom matches the bar + top gap so the nodes sit centered in the canvas */
+  list-style: none;
+}
+.flow-step {
+  position: relative;
+  flex: 0 1 280px;
+  min-width: 0;
+  height: 92px;
+}
+.flow-step--2 { margin-top: 40px; }
+
+/* ---------- Node ---------- */
+.flow-node {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  width: 100%;
+  height: 100%;
+  padding: 0 18px 0 14px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--white);
+  box-shadow: var(--flow-sh-idle);
+  text-align: left;
+  transition: background-color 150ms;
+}
+.flow-node:focus-visible { outline-offset: 4px; border-radius: 12px; }
+/* Understand is the workflow's trigger: n8n draws triggers with a fully round
+   left side (radius = half the 92px height) and only an output port. The extra
+   left padding keeps the icon clear of the curve. */
+.flow-step--1 .flow-node,
+.flow-step--1 .flow-node:focus-visible { border-radius: 46px 12px 12px 46px; }
+.flow-step--1 .flow-node { padding-left: 22px; }
+@media (hover: hover) {
+  .flow-node:hover { background: color-mix(in srgb, var(--white) 94%, var(--navy)); }
+}
+.flow-node__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 11px;
+  background: var(--flow-accent);
+  color: var(--plate-ink);
+}
+.flow-step--1 { --flow-accent: #F6D673; }
+.flow-step--2 { --flow-accent: #A9C7FF; }
+.flow-step--3 { --flow-accent: #9FE0C0; }
+.flow-node__text { display: grid; min-width: 0; line-height: 1.35; }
+.flow-node__title, .flow-node__sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flow-node__title { color: var(--navy); font-size: 16.5px; font-weight: 600; letter-spacing: -.01em; }
+.flow-node__sub { color: var(--muted); font-size: 13.5px; }
+
+/* Status badge on the node's top-right corner: spinner while running, check once done. */
+.flow-node__state { position: absolute; top: -10px; right: -10px; width: 20px; height: 20px; }
+.flow-node__state svg {
+  position: absolute;
+  inset: 0;
+  width: 20px;
+  height: 20px;
+  max-width: none;
+  border-radius: 50%;
+  opacity: 0;
+}
+.flow-node__spin { padding: 1px; background: var(--white); color: var(--flow-run); }
+.flow-node__done { padding: 3.5px; background: var(--flow-ok); color: #fff; }
+
+/* ---------- Ports ---------- */
+.flow-port {
+  position: absolute;
+  z-index: 2;
+  top: 40px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--flow-port);
+  box-shadow: 0 0 0 2px var(--paper);
+}
+.flow-port--in { left: -6px; }
+.flow-port--out { right: -6px; }
+
+/* ---------- Wires ---------- */
+.flow-wire {
+  position: absolute;
+  z-index: 0;
+  left: 100%;
+  top: 0;
+  max-width: none;
+  overflow: visible;
+  pointer-events: none;
+}
+.flow-wire--2.flow-wire--h { top: -40px; }
+.flow-wire--v { display: none; }
+.flow-wire path { fill: none; stroke-linecap: round; }
+.flow-wire__base { stroke: var(--flow-wire); stroke-width: 2; }
+.flow-wire__glow, .flow-wire__pulse {
+  stroke: var(--flow-run);
+  stroke-dasharray: 14 200;
+  stroke-dashoffset: 14;
+  opacity: 0;
+}
+.flow-wire__glow { stroke-width: 10; stroke-opacity: .3; }
+.flow-wire__pulse { stroke-width: 3; }
+
+/* ---------- Success badge (last node) ---------- */
+.flow-success {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 4px;
+  border: 1px solid color-mix(in srgb, var(--flow-ok) 45%, transparent);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--flow-ok) 12%, var(--white));
+  color: var(--flow-ok-ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  opacity: 0;
+}
+.flow-success svg {
+  width: 16px;
+  height: 16px;
+  padding: 2.5px;
+  border-radius: 50%;
+  background: var(--flow-ok);
+  color: #fff;
+}
+
+/* ---------- Inspect popover (hover, keyboard focus or click) ---------- */
+.flow-pop {
+  --pop-x: -50%;
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 14px);
+  left: 50%;
+  width: max-content;
+  max-width: min(260px, 80vw);
+  padding: 10px 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--white);
+  box-shadow: var(--shadow-soft);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+  opacity: 0;
+  visibility: hidden;
+  translate: var(--pop-x) 4px;
+  transition: opacity 160ms, translate 160ms var(--ease-out), visibility 0s linear 160ms;
+}
+/* Bridges the gap so the pointer can travel from the node into the popover. */
+.flow-pop::before { content: ''; position: absolute; inset: -16px 0 100%; }
+.flow-pop strong {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--navy);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.flow-step--1 .flow-pop { --pop-x: 0; left: 0; }
+.flow-step--3 .flow-pop { --pop-x: 0; left: auto; right: 0; }
+
+.flow-step[data-open] .flow-pop,
+.flow:not([data-hushed]) .flow-node:focus-visible ~ .flow-pop {
+  opacity: 1;
+  visibility: visible;
+  translate: var(--pop-x) 0;
+  transition: opacity 160ms, translate 160ms var(--ease-out), visibility 0s;
+}
+@media (hover: hover) {
+  .flow:not([data-hushed]) .flow-step:hover .flow-pop {
+    opacity: 1;
+    visibility: visible;
+    translate: var(--pop-x) 0;
+    transition: opacity 160ms, translate 160ms var(--ease-out), visibility 0s;
+  }
+}
+
+/* ---------- Narrow canvas: stack the nodes, wires run bottom -> top ---------- */
+@container (max-width: 779px) {
+  .flow {
+    flex-direction: column;
+    align-items: center;
+    row-gap: 64px;
+    padding: 22px 0 48px;
+  }
+  .flow-step {
+    flex: none;
+    width: min(280px, 100% - 72px);
+  }
+  .flow-step--1, .flow-step--3 { transform: translateX(-30px); }
+  .flow-step--2 { margin-top: 0; transform: translateX(30px); }
+  .flow-step[data-open], .flow-step:hover, .flow-step:focus-within { z-index: 3; }
+
+  .flow-port--in { top: -6px; left: calc(50% - 6px); }
+  .flow-port--out { top: auto; bottom: -6px; left: calc(50% - 6px); right: auto; }
+
+  .flow-wire--h { display: none; }
+  .flow-wire--v { display: block; top: 100%; left: 50%; }
+  .flow-wire--2.flow-wire--v { left: calc(50% - 60px); }
+
+  .flow-success { bottom: auto; top: calc(100% + 10px); }
+  .flow-step .flow-pop { --pop-x: -50%; left: 50%; right: auto; }
+}
+
+/* Smallest phones: tighten the node's insides so the subtitle still fits. */
+@container (max-width: 359px) {
+  .flow-node { gap: 10px; padding: 0 12px 0 10px; }
+  .flow-node__icon { width: 42px; height: 42px; }
+}
+
+/* ---------- The execution loop ---------- */
+.flow-step--1 .flow-node { animation: flow-node-1 var(--flow-loop) linear infinite; }
+.flow-step--2 .flow-node { animation: flow-node-2 var(--flow-loop) linear infinite; }
+.flow-step--3 .flow-node { animation: flow-node-3 var(--flow-loop) linear infinite; }
+.flow-step--1 .flow-node__spin { animation: flow-rotate .8s linear infinite, flow-spin-1 var(--flow-loop) linear infinite; }
+.flow-step--2 .flow-node__spin { animation: flow-rotate .8s linear infinite, flow-spin-2 var(--flow-loop) linear infinite; }
+.flow-step--3 .flow-node__spin { animation: flow-rotate .8s linear infinite, flow-spin-3 var(--flow-loop) linear infinite; }
+.flow-step--1 .flow-node__done { animation: flow-done-1 var(--flow-loop) linear infinite; }
+.flow-step--2 .flow-node__done { animation: flow-done-2 var(--flow-loop) linear infinite; }
+.flow-step--3 .flow-node__done { animation: flow-done-3 var(--flow-loop) linear infinite; }
+.flow-wire--1 .flow-wire__base { animation: flow-wire-1 var(--flow-loop) linear infinite; }
+.flow-wire--2 .flow-wire__base { animation: flow-wire-2 var(--flow-loop) linear infinite; }
+.flow-wire--1 :is(.flow-wire__glow, .flow-wire__pulse) { animation: flow-pulse-1 var(--flow-loop) linear infinite; }
+.flow-wire--2 :is(.flow-wire__glow, .flow-wire__pulse) { animation: flow-pulse-2 var(--flow-loop) linear infinite; }
+.flow-success { animation: flow-success var(--flow-loop) var(--ease-out) infinite; }
+.flow-canvas__status-run { animation: flow-status-run var(--flow-loop) linear infinite; }
+.flow-canvas__status-ok { animation: flow-status-ok var(--flow-loop) linear infinite; }
+
+.flow-canvas[data-paused] * { animation-play-state: paused !important; }
+
+@keyframes flow-rotate { to { transform: rotate(360deg); } }
+
+@keyframes flow-node-1 {
+  0%, 3%    { border-color: var(--line-strong); box-shadow: var(--flow-sh-idle); }
+  6%, 19%   { border-color: var(--flow-run);    box-shadow: var(--flow-sh-run); }
+  23%, 92%  { border-color: var(--flow-ok);     box-shadow: var(--flow-sh-ok); }
+  98%, 100% { border-color: var(--line-strong); box-shadow: var(--flow-sh-idle); }
+}
+@keyframes flow-node-2 {
+  0%, 32%   { border-color: var(--line-strong); box-shadow: var(--flow-sh-idle); }
+  35%, 47%  { border-color: var(--flow-run);    box-shadow: var(--flow-sh-run); }
+  51%, 92%  { border-color: var(--flow-ok);     box-shadow: var(--flow-sh-ok); }
+  98%, 100% { border-color: var(--line-strong); box-shadow: var(--flow-sh-idle); }
+}
+@keyframes flow-node-3 {
+  0%, 60%   { border-color: var(--line-strong); box-shadow: var(--flow-sh-idle); }
+  63%, 75%  { border-color: var(--flow-run);    box-shadow: var(--flow-sh-run); }
+  79%, 92%  { border-color: var(--flow-ok);     box-shadow: var(--flow-sh-ok); }
+  98%, 100% { border-color: var(--line-strong); box-shadow: var(--flow-sh-idle); }
+}
+
+@keyframes flow-spin-1 { 0%, 3% { opacity: 0; } 6%, 19% { opacity: 1; } 22%, 100% { opacity: 0; } }
+@keyframes flow-spin-2 { 0%, 32% { opacity: 0; } 35%, 47% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes flow-spin-3 { 0%, 60% { opacity: 0; } 63%, 75% { opacity: 1; } 78%, 100% { opacity: 0; } }
+
+@keyframes flow-done-1 {
+  0%, 20%   { opacity: 0; transform: scale(.4); }
+  23%, 92%  { opacity: 1; transform: scale(1); }
+  97%, 100% { opacity: 0; transform: scale(.4); }
+}
+@keyframes flow-done-2 {
+  0%, 48%   { opacity: 0; transform: scale(.4); }
+  51%, 92%  { opacity: 1; transform: scale(1); }
+  97%, 100% { opacity: 0; transform: scale(.4); }
+}
+@keyframes flow-done-3 {
+  0%, 76%   { opacity: 0; transform: scale(.4); }
+  79%, 92%  { opacity: 1; transform: scale(1); }
+  97%, 100% { opacity: 0; transform: scale(.4); }
+}
+
+/* pathLength=100: the 14-unit dash enters at offset 14 and has fully left at -100. */
+@keyframes flow-pulse-1 {
+  0%, 20%   { stroke-dashoffset: 14; opacity: 0; }
+  21%, 33%  { opacity: 1; }
+  34%, 100% { stroke-dashoffset: -100; opacity: 0; }
+}
+@keyframes flow-pulse-2 {
+  0%, 48%   { stroke-dashoffset: 14; opacity: 0; }
+  49%, 61%  { opacity: 1; }
+  62%, 100% { stroke-dashoffset: -100; opacity: 0; }
+}
+@keyframes flow-wire-1 {
+  0%, 30%   { stroke: var(--flow-wire); }
+  34%, 92%  { stroke: var(--flow-ok); }
+  98%, 100% { stroke: var(--flow-wire); }
+}
+@keyframes flow-wire-2 {
+  0%, 58%   { stroke: var(--flow-wire); }
+  62%, 92%  { stroke: var(--flow-ok); }
+  98%, 100% { stroke: var(--flow-wire); }
+}
+
+@keyframes flow-success {
+  0%, 77%   { opacity: 0; transform: translateY(4px); }
+  81%, 92%  { opacity: 1; transform: none; }
+  97%, 100% { opacity: 0; transform: translateY(4px); }
+}
+@keyframes flow-status-run { 0%, 74% { opacity: 1; } 78%, 94% { opacity: 0; } 98%, 100% { opacity: 1; } }
+@keyframes flow-status-ok  { 0%, 76% { opacity: 0; } 80%, 92% { opacity: 1; } 96%, 100% { opacity: 0; } }
+
+/* ---------- Reduced motion: no loop, show the finished run ---------- */
+.flow-canvas[data-still] *,
+[data-a11y-motion='true'] .flow-canvas * { animation: none !important; }
+:is(.flow-canvas[data-still], [data-a11y-motion='true'] .flow-canvas) .flow-node {
+  border-color: var(--flow-ok);
+  box-shadow: var(--flow-sh-ok);
+}
+:is(.flow-canvas[data-still], [data-a11y-motion='true'] .flow-canvas) :is(.flow-node__done, .flow-success, .flow-canvas__status-ok) {
+  opacity: 1;
+}
+:is(.flow-canvas[data-still], [data-a11y-motion='true'] .flow-canvas) .flow-canvas__status-run { opacity: 0; }
+:is(.flow-canvas[data-still], [data-a11y-motion='true'] .flow-canvas) .flow-wire__base { stroke: var(--flow-ok); }
+[data-a11y-motion='true'] .flow-canvas__run { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .flow-pop { transition: none; }
+}

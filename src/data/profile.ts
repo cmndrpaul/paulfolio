@@ -49,7 +49,7 @@ export const profile: Profile = {
   role: 'Frontend Developer',
   avatarSrc: '/profile.jpg.png',
   verifiedLabel: 'Identity verified',
-  email: 'cmndr.johnpaulgonzaga@gmail.com',
+  email: 'jpgonzaga.work@gmail.com',
   location: 'Cavite, Philippines',
   stats: [
     { value: '3 yrs', label: 'Experience' },

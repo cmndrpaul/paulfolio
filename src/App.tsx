@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { ArrowRight, EnvelopeSimple } from '@/components/slab'
 import MagneticLink from '@/components/MagneticLink'
 import ThemeButton from '@/components/ThemeButton'
@@ -10,6 +10,7 @@ import AboutGrid from '@/components/AboutGrid'
 import ContactGrid from '@/components/ContactGrid'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { profile } from '@/data/profile'
+import { SERVICES } from '@/data/services'
 
 const navigation = [
   ['home', 'Home'],
@@ -135,17 +136,39 @@ export default function App() {
       </header>
       <PortfolioContent />
       <footer className="portfolio-footer">
-        <span>© 2025 John Paul Gonzaga</span>
-        <ul className="portfolio-footer__links" role="list" aria-label="Social and contact links">
-          {footerSocials.map(({ label, href, iconPath }) => (
-            <li key={label}>
-              <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>
-                <img src={iconPath} alt="" width="17" height="17" />
-              </a>
-            </li>
-          ))}
-          <li><a href={`mailto:${profile.email}`} aria-label="Email"><EnvelopeSimple size={18} aria-hidden="true" /></a></li>
-        </ul>
+        <div className="portfolio-footer__inner">
+          <div className="portfolio-footer__top">
+            <nav aria-label="Footer">
+              <ul className="portfolio-footer__nav" role="list">
+                {navigation.map(([id, label]) => (
+                  <li key={id}><a href={`#${id}`}>{label}</a></li>
+                ))}
+              </ul>
+            </nav>
+            <ul className="portfolio-footer__links" role="list" aria-label="Social and contact links">
+              {footerSocials.map(({ label, href, iconPath }) => (
+                <li key={label}>
+                  <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`${label} (opens in a new tab)`}>
+                    <i className="portfolio-footer__mark" style={{ '--footer-icon': `url("${iconPath}")` } as CSSProperties} />
+                  </a>
+                </li>
+              ))}
+              <li><a href={`mailto:${profile.email}`} aria-label="Email"><EnvelopeSimple size={16} aria-hidden="true" /></a></li>
+            </ul>
+          </div>
+          <nav className="portfolio-footer__services" aria-labelledby="footer-services">
+            <p id="footer-services">Services</p>
+            <ul role="list">
+              {SERVICES.map(({ title }) => (
+                <li key={title}><a href="#services">{title}</a></li>
+              ))}
+            </ul>
+          </nav>
+          <div className="portfolio-footer__bottom">
+            <p>© {new Date().getFullYear()} John Paul Gonzaga</p>
+            <p>Web development, graphic design and video editing, based in the Philippines.</p>
+          </div>
+        </div>
       </footer>
     </div>
   )

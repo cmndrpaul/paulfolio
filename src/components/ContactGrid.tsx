@@ -1,59 +1,125 @@
-import type { PointerEvent } from 'react'
-import { ArrowUp, ArrowUpRight, EnvelopeSimple, MapPin } from '@/components/slab'
+import { useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
+import { ArrowUp, ArrowUpRight, EnvelopeSimple, FileText, MapPin, Phone } from '@/components/slab'
+import { BookCallForm, InquiryForm } from '@/components/ContactForms'
 import { profile } from '@/data/profile'
 
-const contacts = [
-  { label: 'Email', display: profile.email, href: `mailto:${profile.email}`, iconPath: '' },
-  ...profile.socials.map(({ label, href, iconPath }) => ({
-    label: label.replace(/ profile$/, ''),
-    display: href.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, ''),
-    href,
-    iconPath,
-  })),
-]
+const socials = profile.socials.map(({ label, href, iconPath }) => ({
+  label: label.replace(/ profile$/, ''),
+  href,
+  iconPath,
+}))
 
-function followPointer(event: PointerEvent<HTMLAnchorElement>) {
-  if (event.pointerType !== 'mouse') return
-  const link = event.currentTarget
-  const { left, width, right } = link.getBoundingClientRect()
-  const distance = Math.max(0, Math.min(120, left - 6, document.documentElement.clientWidth - right - 6))
-  const position = 2 * (event.clientX - left) / width - 1
-  link.style.setProperty('--contact-row-offset', `${position * distance}px`)
+// Let a long address wrap after the @ rather than mid-word.
+const [emailUser, emailDomain] = profile.email.split('@')
+
+const TABS = [
+  { key: 'call', title: 'Book a call', sub: '15 minutes, free', Icon: Phone },
+  { key: 'inquiry', title: 'Send an inquiry', sub: 'Four questions', Icon: FileText },
+] as const
+
+type TabKey = (typeof TABS)[number]['key']
+
+function ContactCard() {
+  const [tab, setTab] = useState<TabKey>('call')
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const id = useId()
+
+  // Tabs pattern: arrows / Home / End move between the two tabs.
+  const onTabKey = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const next =
+      event.key === 'ArrowRight' ? (index + 1) % TABS.length
+      : event.key === 'ArrowLeft' ? (index - 1 + TABS.length) % TABS.length
+      : event.key === 'Home' ? 0
+      : event.key === 'End' ? TABS.length - 1
+      : -1
+    if (next < 0) return
+    event.preventDefault()
+    setTab(TABS[next].key)
+    tabRefs.current[next]?.focus()
+  }
+
+  return (
+    <div className="ct-panel">
+      <div className="ct-tabs" role="tablist" aria-label="How to get in touch">
+        {TABS.map(({ key, title, sub, Icon }, index) => (
+          <button
+            key={key}
+            ref={(node) => { tabRefs.current[index] = node }}
+            type="button"
+            role="tab"
+            id={`${id}-tab-${key}`}
+            className="ct-tab"
+            aria-selected={tab === key}
+            aria-controls={`${id}-panel-${key}`}
+            tabIndex={tab === key ? 0 : -1}
+            onClick={() => setTab(key)}
+            onKeyDown={(event) => onTabKey(event, index)}
+          >
+            <span className="ct-tab__icon" aria-hidden="true"><Icon size={20} /></span>
+            <span className="ct-tab__text">
+              <strong>{title}</strong>
+              <span>{sub}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+      {/* Both panels stay mounted so switching tabs keeps what was typed. */}
+      {TABS.map(({ key }) => (
+        <div key={key} role="tabpanel" id={`${id}-panel-${key}`} aria-labelledby={`${id}-tab-${key}`} hidden={tab !== key}>
+          {key === 'call' ? <BookCallForm /> : <InquiryForm />}
+        </div>
+      ))}
+    </div>
+  )
 }
 
 export default function ContactGrid() {
   return (
     <section className="portfolio-contact-section" id="contact" aria-labelledby="contact-title" tabIndex={-1}>
-      <header className="portfolio-contact-section__heading">
-        <h2 id="contact-title">Let’s talk about <span>your project.</span></h2>
-        <p>Email is the fastest way to reach me. I’ll reply within one business day.</p>
-      </header>
+      <div className="ct">
+        <div className="ct-intro">
+          <p className="ct-eyebrow">
+            <span>Contact</span>
+            <span aria-hidden="true">/</span>
+            <strong>Available for new projects</strong>
+          </p>
+          <h2 id="contact-title">Let’s talk about <span>your project.</span></h2>
+          <p className="ct-lede">
+            Book a call and I will phone you at that time, or answer four questions and I will reply within a working day.
+          </p>
 
-      <ol className="portfolio-contact-section__links" role="list">
-        {contacts.map(({ label, display, href, iconPath }, index) => (
-          <li key={href}>
-            <a href={href} target={iconPath ? '_blank' : undefined} rel={iconPath ? 'noopener noreferrer' : undefined}
-              onPointerMove={followPointer}
-              onPointerLeave={(event) => event.currentTarget.style.removeProperty('--contact-row-offset')}>
-              <span className="portfolio-contact-section__row">
-                <span className="portfolio-contact-section__index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                <span className="portfolio-contact-section__icon" aria-hidden="true">
-                  {iconPath ? <img src={iconPath} alt="" width="18" height="18" /> : <EnvelopeSimple size={19} />}
-                </span>
-                <strong>{label}</strong>
-                <span className="portfolio-contact-section__address">{display}</span>
-                <ArrowUpRight size={17} aria-hidden="true" />
-              </span>
+          <a className="ct-link ct-link--email" href={`mailto:${profile.email}`}>
+            <span className="ct-dot" aria-hidden="true"><EnvelopeSimple size={19} /></span>
+            <span className="ct-link__text">
+              <span className="ct-link__label">Email</span>
+              <span className="ct-link__address">{emailUser}@<wbr />{emailDomain}</span>
+            </span>
+            <ArrowUpRight className="ct-link__arrow" size={16} aria-hidden="true" />
+          </a>
+
+          <ul className="ct-socials" role="list">
+            {socials.map(({ label, href, iconPath }) => (
+              <li key={href}>
+                <a className="ct-link" href={href} target="_blank" rel="noopener noreferrer">
+                  <span className="ct-dot" aria-hidden="true">
+                    <i style={{ '--ct-icon': `url("${iconPath}")` } as CSSProperties} />
+                  </span>
+                  <span className="ct-link__name">{label}</span>
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          <div className="ct-where">
+            <p><MapPin size={18} aria-hidden="true" />Philippines · Remote-friendly worldwide</p>
+            <a className="portfolio-contact-section__top" href="#home" aria-label="Back to top">
+              <ArrowUp size={18} aria-hidden="true" />
             </a>
-          </li>
-        ))}
-      </ol>
+          </div>
+        </div>
 
-      <div className="portfolio-contact-section__footer">
-        <p><MapPin size={17} aria-hidden="true" />Philippines · Remote-friendly worldwide</p>
-        <a className="portfolio-contact-section__top" href="#home" aria-label="Back to top">
-          <ArrowUp size={18} aria-hidden="true" />
-        </a>
+        <ContactCard />
       </div>
     </section>
   )
