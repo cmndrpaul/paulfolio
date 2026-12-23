@@ -68,7 +68,7 @@ export default function GitHubContributions() {
   const calendar = calendars.find((entry) => entry.year === year) ?? calendars[0]
 
   return (
-    <section className="contributions" aria-labelledby="contributions-title">
+    <section className="contributions" data-reveal="up" aria-labelledby="contributions-title">
       <header className="contributions__header">
         <div className="contributions__summary">
           <img className="contributions__logo" src="/icons/github.svg" width="24" height="24" alt="" />

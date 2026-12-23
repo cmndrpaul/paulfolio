@@ -1,0 +1,43 @@
+/* ============================================
+   SCROLL REVEAL - change the feel here
+   Mark an element with data-reveal="up | tracking | words | stagger".
+   hooks/useScrollReveal.ts adds .reveal-on to <html>, then data-revealed to
+   each element once it scrolls into view. Without the script, with reduced
+   motion and in print, none of this applies and everything is visible.
+   ============================================ */
+:root {
+  --reveal-time: .7s;
+  --reveal-distance: 24px;
+  --reveal-gap: 80ms;         /* between cards */
+  --reveal-word-gap: 70ms;    /* between words of the main heading */
+  --reveal-tracking: .02em;   /* letter spacing section headings start from */
+  --reveal-ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .reveal-on [data-reveal]:not([data-revealed]) { opacity: 0; }
+
+  /* Fade up. Only staggered cards get an --i. */
+  .reveal-on [data-reveal][data-revealed] {
+    animation: reveal-up var(--reveal-time) var(--reveal-ease) calc(var(--i, 0) * var(--reveal-gap)) backwards;
+  }
+
+  /* Word by word: main heading only. */
+  .reveal-on [data-reveal='words'][data-revealed] { animation: none; }
+  .reveal-on .reveal-word { display: inline-block; }
+  .reveal-on [data-revealed] .reveal-word {
+    animation: reveal-up var(--reveal-time) var(--reveal-ease) calc(var(--i, 0) * var(--reveal-word-gap)) backwards;
+  }
+}
+
+/* Tracking in: section headings. Phones keep the plain fade up. */
+@media screen and (min-width: 480px) and (prefers-reduced-motion: no-preference) {
+  .reveal-on [data-reveal='tracking'][data-revealed] { animation-name: reveal-tracking; }
+}
+
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(var(--reveal-distance)); }
+}
+@keyframes reveal-tracking {
+  from { opacity: 0; transform: translateY(var(--reveal-distance)); letter-spacing: var(--reveal-tracking); }
+}

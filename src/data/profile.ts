@@ -23,7 +23,7 @@ export type Profile = {
   /** First name, used in "Hi, I'm ___." on About. */
   firstName: string
   handle: string
-  /** Short role line under the handle on phones. */
+  /** Role line under your name in the hero. */
   role: string
   /** Square image. An SVG, WebP or PNG with a transparent background looks best. */
   avatarSrc: string
@@ -31,7 +31,7 @@ export type Profile = {
   verifiedLabel: string
   email: string
   location: string
-  /** Three short proof facts shown on phones under the Home lede. */
+  /** Three short facts shown under the hero buttons. */
   stats: Stat[]
   displayName: { line1: string; line2: string }
   hero: {
@@ -46,15 +46,15 @@ export const profile: Profile = {
   name: 'John Paul M. Gonzaga',
   firstName: 'John Paul',
   handle: '@cmndrpaul',
-  role: 'Frontend Developer',
+  role: 'Freelance Web Developer, Aspiring VA',
   avatarSrc: '/profile.jpg.png',
   verifiedLabel: 'Identity verified',
   email: 'jpgonzaga.work@gmail.com',
   location: 'Cavite, Philippines',
   stats: [
-    { value: '3 yrs', label: 'Experience' },
-    { value: '12', label: 'Projects' },
-    { value: 'Freelance', label: 'Based' },
+    { value: 'Philippines', label: 'Based in' },
+    { value: '3+', label: 'Years of experience' },
+    { value: '10+', label: 'Projects built' },
   ],
   // The intro types this line, then flies it into the Home headline.
   // Keep it short: two halves, 5-8 words total.

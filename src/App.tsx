@@ -1,14 +1,15 @@
 import { memo, useEffect, useRef, useState, type CSSProperties } from 'react'
-import { ArrowRight, EnvelopeSimple } from '@/components/slab'
+import { ArrowRight, ArrowUp, EnvelopeSimple } from '@/components/slab'
 import MagneticLink from '@/components/MagneticLink'
 import ThemeButton from '@/components/ThemeButton'
 import Home from '@/components/Home'
 import GitHubContributions from '@/components/GitHubContributions'
 import ProjectsGrid from '@/components/ProjectsGrid'
 import ServicesGrid from '@/components/ServicesGrid'
-import AboutGrid from '@/components/AboutGrid'
+import ExperienceTimeline from '@/components/ExperienceTimeline'
 import ContactGrid from '@/components/ContactGrid'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { useScrollReveal } from '@/hooks/useScrollReveal'
 import { profile } from '@/data/profile'
 import { SERVICES } from '@/data/services'
 
@@ -16,7 +17,7 @@ const navigation = [
   ['home', 'Home'],
   ['projects', 'Projects'],
   ['services', 'Services'],
-  ['about', 'About'],
+  ['experience', 'Experience'],
   ['contact', 'Contact'],
 ] as const
 
@@ -31,17 +32,19 @@ const PortfolioContent = memo(function PortfolioContent() {
       <GitHubContributions />
       <ProjectsGrid />
       <ServicesGrid />
-      <AboutGrid />
+      <ExperienceTimeline />
       <ContactGrid />
     </main>
   )
 })
 
 export default function App() {
+  useScrollReveal()
   const mobileHeader = useMediaQuery('(max-width: 800px)')
   const [menuOpen, setMenuOpen] = useState(false)
   const [compact, setCompact] = useState(false)
   const [activeSection, setActiveSection] = useState('home')
+  const [pastHero, setPastHero] = useState(false)
   const sentinel = useRef<HTMLDivElement>(null)
   const header = useRef<HTMLElement>(null)
   const menuToggle = useRef<HTMLButtonElement>(null)
@@ -66,12 +69,14 @@ export default function App() {
       const scrollHeight = document.documentElement.scrollHeight - window.innerHeight
       const progress = scrollHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollHeight)) : 0
       const atBottom = scrollHeight > 0 && window.scrollY >= scrollHeight - 2
-      const threshold = atBottom ? 0 : (header.current?.getBoundingClientRect().bottom ?? 0) + 64
+      const headerBottom = header.current?.getBoundingClientRect().bottom ?? 0
+      const threshold = atBottom ? 0 : headerBottom + 64
       const section = atBottom ? undefined : sections.find((node) => node && node.getBoundingClientRect().top <= threshold)
       if (progress !== lastProgress) {
         header.current?.style.setProperty('--scroll-progress', String(progress))
         lastProgress = progress
       }
+      setPastHero((document.getElementById('home')?.getBoundingClientRect().bottom ?? 0) <= headerBottom)
       setActiveSection(atBottom ? 'contact' : section?.id ?? 'home')
     }
     function scheduleUpdate() {
@@ -170,6 +175,9 @@ export default function App() {
           </div>
         </div>
       </footer>
+      <a className="portfolio-top" href="#home" aria-label="Back to top" data-show={pastHero || undefined}>
+        <ArrowUp size={20} weight="bold" aria-hidden="true" />
+      </a>
     </div>
   )
 }

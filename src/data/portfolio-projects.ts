@@ -6,21 +6,11 @@ export type PortfolioProject = {
   technologies: readonly string[]
   imageBase: string
   previewWidths?: readonly number[]
-  previewFit?: 'contain'
+  previewFit?: 'center'
   websiteUrl?: string
 }
 
 export const portfolioProjects: PortfolioProject[] = [
-  {
-    id: 'miracles-cafe',
-    name: "Miracle's Cafe",
-    technologies: ['Astro', 'TypeScript', 'Tailwind CSS'],
-    category: 'Cafe Website',
-    description: 'A website for a cafe in Naic, Cavite, where guests can browse the menu and find opening hours and directions before visiting.',
-    imageBase: '/projects/miracles-cafe',
-    previewFit: 'contain',
-    websiteUrl: 'https://miracle-cafe-cmndrpaul.vercel.app/',
-  },
   {
     id: 'cmndr-crm',
     name: 'cmndrCRM',
@@ -29,6 +19,31 @@ export const portfolioProjects: PortfolioProject[] = [
     description: 'A personal CRM that puts my projects and tasks in one place so I can find what needs attention quickly.',
     imageBase: '/projects/cmndrcrm-site',
     websiteUrl: 'https://cmndrpaul-crm-showcase.vercel.app/',
+  },
+  {
+    id: 'paraiso-pos',
+    name: 'Paraiso POS System',
+    technologies: ['Laravel', 'MySQL'],
+    category: 'Point of sale',
+    description: 'A resort POS that handles ticket sales, QR entry, payments, and cashier shifts.',
+    imageBase: '/projects/paraiso-pos',
+  },
+  {
+    id: 'gym-management',
+    name: 'Gym Management System',
+    technologies: ['Next.js', 'Firestore'],
+    category: 'Fitness',
+    description: 'A gym platform for memberships, attendance, and income in one place.',
+    imageBase: '/projects/gym-management',
+  },
+  {
+    id: 'miracles-cafe',
+    name: "Miracle's Cafe",
+    technologies: ['Astro', 'TypeScript', 'Tailwind CSS'],
+    category: 'Cafe Website',
+    description: 'A website for a cafe in Naic, Cavite, where guests can browse the menu and find opening hours and directions before visiting.',
+    imageBase: '/projects/miracles-cafe',
+    websiteUrl: 'https://miracle-cafe-cmndrpaul.vercel.app/',
   },
   {
     id: 'smokeless-usage',
@@ -64,16 +79,16 @@ export const portfolioProjects: PortfolioProject[] = [
     category: 'Campus utility',
     description: 'A campus lost-and-found hub where students can report missing belongings and browse items others have found.',
     imageBase: '/projects/cvsufound-image',
+    previewFit: 'center',
     websiteUrl: 'https://cvsufound.vercel.app/',
   },
   {
-    id: 'portfolio',
-    name: 'Developer Portfolio',
-    technologies: ['Astro', 'CSS', 'Vercel'],
-    category: 'Personal website',
-    description: 'A personal portfolio that brings my work, skills, and contact information together in one website.',
-    imageBase: '/projects/portfolio-image',
-    websiteUrl: 'https://portfolio-paulcxzczx.vercel.app/',
+    id: 'school-management',
+    name: 'School Management System',
+    technologies: ['Next.js', 'PostgreSQL'],
+    category: 'School administration',
+    description: 'A school platform for enrollment, attendance, grades, and DepEd forms.',
+    imageBase: '/projects/school-management',
   },
   {
     id: 'portal',
@@ -83,7 +98,6 @@ export const portfolioProjects: PortfolioProject[] = [
     description: 'A redesigned student portal that makes important campus information easier to find and understand.',
     imageBase: '/projects/portal-image',
     previewWidths: [400, 800],
-    websiteUrl: 'https://portal-dun-one-80.vercel.app/?_vercel_share=9tjhotIIlgyJmRdsTa7NZ6hUODcM6Yq3',
   },
   {
     id: 'deped-appointment',

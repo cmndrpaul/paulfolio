@@ -1,72 +1,51 @@
-import { useEffect, useRef } from 'react'
+import { Fragment, type CSSProperties } from 'react'
 import MagneticLink from '@/components/MagneticLink'
-import { ArrowUpRight } from '@/components/slab'
 import { profile } from '@/data/profile'
 import ToolLogos from '@/components/ToolLogos'
 
-const contours = Array.from({ length: 29 }, (_, index) => {
-  const points = Array.from({ length: 121 }, (_, step) => {
-    const angle = step / 120 * Math.PI * 2
-    const radius = 70 + index * 5 + 20 * Math.cos(angle * 3 + index * .11)
-      + 14 * Math.sin(angle * 2 - index * .08)
-    return [260 + Math.cos(angle) * radius * 1.08, 225 + Math.sin(angle) * radius * .79]
-      .map((value) => value.toFixed(1)).join(',')
-  })
-  return 'M' + points.join('L') + 'Z'
-})
-
-function HairlineBlob() {
-  const artwork = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const node = artwork.current
-    if (!node) return
-    let visible = false
-    const update = () => {
-      node.dataset.playing = String(visible && !document.hidden)
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting
-      update()
-    })
-    observer.observe(node)
-    document.addEventListener('visibilitychange', update)
-    return () => {
-      observer.disconnect()
-      document.removeEventListener('visibilitychange', update)
-    }
-  }, [])
-
-  return (
-    <div className="hairline" ref={artwork} aria-hidden="true">
-      <svg viewBox="-12 -12 544 474" fill="none" stroke="currentColor" strokeWidth=".8">
-        {contours.map((path) => <path key={path} d={path} />)}
-      </svg>
-    </div>
-  )
+/** Wraps each word so the heading can appear word by word. `first` continues the count from the line above. */
+function Words({ text, first = 0 }: { text: string; first?: number }) {
+  return text.split(' ').map((word, i) => (
+    <Fragment key={i}>
+      {i > 0 && ' '}
+      <span className="reveal-word" style={{ '--i': first + i } as CSSProperties}>{word}</span>
+    </Fragment>
+  ))
 }
 
 export default function Home() {
+  const { line1, line2 } = profile.displayName
   return (
     <>
-      <section className="portfolio-hero" id="home" aria-labelledby="home-title" tabIndex={-1}>
-        <HairlineBlob />
-        <div className="portfolio-hero__copy">
-          <h1 id="home-title">{profile.displayName.line1}<br /><span>{profile.displayName.line2}</span></h1>
-          <p className="portfolio-hero__lede">{profile.hero.body}</p>
-          <div className="portfolio-hero__actions">
-            <MagneticLink className="portfolio-button portfolio-button--accent" href="#projects">
-              Explore projects <ArrowUpRight size={16} aria-hidden="true" />
+      <section className="jp-hero" id="home" aria-labelledby="home-title" tabIndex={-1}>
+        <div className="jp-hero__text">
+          <p className="jp-hero__name" data-reveal="up">John Paul Gonzaga</p>
+          <p className="jp-hero__role" data-reveal="up">{profile.role}</p>
+          <h1 id="home-title" data-reveal="words">
+            <Words text={line1} /> <span><Words text={line2} first={line1.split(' ').length} /></span>
+          </h1>
+          <p className="jp-hero__intro" data-reveal="up">{profile.hero.body}</p>
+          <div className="jp-hero__actions" data-reveal="up">
+            <MagneticLink className="jp-hero__btn jp-hero__btn--main" href="#projects">
+              Explore projects
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor"
+                strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 11L11 3M4.5 3H11v6.5" />
+              </svg>
             </MagneticLink>
-            <a
-              className="portfolio-button"
-              href="/JOHNPAULGONZAGA%20-%20RESUME.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            <a className="jp-hero__btn" href="/JOHNPAULGONZAGA%20-%20RESUME.pdf" target="_blank" rel="noopener noreferrer">
               Open CV
             </a>
           </div>
+          <dl className="jp-hero__stats" data-reveal="up">
+            {profile.stats.map(({ value, label }) => (
+              <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+            ))}
+          </dl>
+        </div>
+        <div className="jp-hero__photo" data-reveal="up">
+          <img src="/portrait.webp" alt="Portrait of John Paul Gonzaga in a black suit and tie"
+            width="1119" height="1399" fetchPriority="high" />
         </div>
       </section>
       <section className="portfolio-tools" aria-label="Tools I work with">

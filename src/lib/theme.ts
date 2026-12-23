@@ -46,52 +46,43 @@ function applyTheme(theme: Theme) {
   updateTheme(theme)
 }
 
-export type SweepOrigin = { x: number; y: number }
-
-type WithViewTransition = Document & {
-  startViewTransition?: (cb: () => void) => { finished: Promise<void> }
+/**
+ * While the fade runs, leave out sections more than a quarter screen away: they
+ * would be recolored every frame unseen, which is what makes slow phones stutter.
+ * The fixed height keeps the page from moving.
+ */
+function skipFarSections(skip: boolean) {
+  const far = [...document.querySelectorAll<HTMLElement>('.portfolio-main > *, .portfolio-footer')].map((el) => {
+    const { top, bottom, height } = el.getBoundingClientRect()
+    const away = top > window.innerHeight * 1.25 || bottom < window.innerHeight * -0.25
+    return { el, height: skip && away ? `${height}px` : '' }
+  })
+  for (const { el, height } of far) {
+    el.style.height = height
+    el.style.contentVisibility = height && 'hidden'
+  }
 }
 
-/**
- * Switch themes as a hard-edged circle growing out of the control that
- * asked for it: inside the circle is entirely the new palette, outside is
- * the old one, until the edge clears the farthest corner. View Transitions
- * API; the origin and the required radius go to global.css as custom
- * properties. The API animates between captures of the page, so what sits
- * outside the circle holds still during the sweep - a crisp edge instead of
- * a live wave. Mobile layouts switch instantly to keep the sticky
- * header in the live page while the browser chrome is visible.
- */
-export function setTheme(theme: Theme, origin?: SweepOrigin) {
-  const doc = document as WithViewTransition
+/** Switch themes by fading the live page's colors (theme-fade.css), the same way on every screen size. */
+function setTheme(theme: Theme) {
   const root = document.documentElement
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  const mobileLayout = window.matchMedia('(max-width: 800px)').matches
-  if (!doc.startViewTransition || mobileLayout || reduce || getTheme() === theme) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     applyTheme(theme)
     return
   }
-  const x = origin?.x ?? window.innerWidth / 2
-  const y = origin?.y ?? window.innerHeight / 2
-  const r = Math.hypot(
-    Math.max(x, window.innerWidth - x),
-    Math.max(y, window.innerHeight - y),
-  )
-  root.style.setProperty('--sweep-x', `${x}px`)
-  root.style.setProperty('--sweep-y', `${y}px`)
-  root.style.setProperty('--sweep-r', `${r}px`)
-  root.dataset.themeSweep = 'on'
-  doc
-    .startViewTransition(() => applyTheme(theme))
-    .finished.finally(() => {
-      delete root.dataset.themeSweep
-    })
+  root.dataset.themeFade = 'on'
+  skipFarSections(true)
+  applyTheme(theme)
+  Promise.allSettled(root.getAnimations().map((fade) => fade.finished)).then(() => {
+    // Still running when the theme was switched back mid-fade: that switch cleans up.
+    if (root.getAnimations().length) return
+    delete root.dataset.themeFade
+    skipFarSections(false)
+  })
 }
 
-/** Pass the toggle's own element so the sweep starts under the cursor. */
-export function toggleTheme(from?: Element | null): Theme {
+export function toggleTheme(): Theme {
   const next: Theme = getTheme() === 'dark' ? 'light' : 'dark'
-  const r = from?.getBoundingClientRect()
-  setTheme(next, r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : undefined)
+  setTheme(next)
   return next
 }

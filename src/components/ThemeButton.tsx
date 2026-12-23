@@ -13,7 +13,7 @@ export default function ThemeButton({ className = '' }: { className?: string }) 
     <button
       type="button"
       className={`theme-btn ${className}`.trim()}
-      onClick={(e) => setTheme(toggleTheme(e.currentTarget))}
+      onClick={() => setTheme(toggleTheme())}
       aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
     >
       <ThemeGlyph theme={theme} size={20} />

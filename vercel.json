@@ -15,7 +15,7 @@
   ],
   "rewrites": [
     {
-      "source": "/:page(projects|services|about|contact|testimonials|privacy|terms|thank-you)",
+      "source": "/:page(projects|services|about|experience|contact|testimonials|privacy|terms|thank-you)",
       "destination": "/"
     }
   ]

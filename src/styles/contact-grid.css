@@ -40,7 +40,7 @@
 
 .ct-intro h2 {
   margin-top: 14px;
-  font-size: clamp(36px, 4.2vw, 56px);
+  font-size: clamp(36px, 10vw, 48px);
   font-weight: 750;
   line-height: 1.02;
   letter-spacing: -.05em;

@@ -9,12 +9,16 @@ import './styles/theme-glyph.css'
 import './styles/contact-grid.css'
 import './styles/apple.css'
 import './styles/portfolio.css'
+import './styles/hero.css'
 import './styles/contributions.css'
 import './styles/workflow.css'
+import './styles/experience.css'
+import './styles/scroll-reveal.css'
+import './styles/theme-fade.css'
 
 const StandaloneRoutes = lazy(() => import('./StandaloneRoutes'))
 const pathname = window.location.pathname.replace(/\/+$/, '').toLowerCase()
-const section = /^\/(projects|services|about|contact)$/.exec(pathname)?.[1]
+const section = /^\/(projects|services|about|experience|contact)$/.exec(pathname)?.[1]
 const isHome = !pathname || !!section || pathname === '/testimonials'
 
 if (section || pathname === '/testimonials') {

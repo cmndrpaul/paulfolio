@@ -39,7 +39,7 @@ function ContactCard() {
   }
 
   return (
-    <div className="ct-panel">
+    <div className="ct-panel" data-reveal="up">
       <div className="ct-tabs" role="tablist" aria-label="How to get in touch">
         {TABS.map(({ key, title, sub, Icon }, index) => (
           <button
@@ -78,17 +78,17 @@ export default function ContactGrid() {
     <section className="portfolio-contact-section" id="contact" aria-labelledby="contact-title" tabIndex={-1}>
       <div className="ct">
         <div className="ct-intro">
-          <p className="ct-eyebrow">
+          <p className="ct-eyebrow" data-reveal="up">
             <span>Contact</span>
             <span aria-hidden="true">/</span>
             <strong>Available for new projects</strong>
           </p>
-          <h2 id="contact-title">Let’s talk about <span>your project.</span></h2>
-          <p className="ct-lede">
+          <h2 id="contact-title" data-reveal="tracking">Let’s talk about <span>your project.</span></h2>
+          <p className="ct-lede" data-reveal="up">
             Book a call and I will phone you at that time, or answer four questions and I will reply within a working day.
           </p>
 
-          <a className="ct-link ct-link--email" href={`mailto:${profile.email}`}>
+          <a className="ct-link ct-link--email" data-reveal="up" href={`mailto:${profile.email}`}>
             <span className="ct-dot" aria-hidden="true"><EnvelopeSimple size={19} /></span>
             <span className="ct-link__text">
               <span className="ct-link__label">Email</span>
@@ -97,7 +97,7 @@ export default function ContactGrid() {
             <ArrowUpRight className="ct-link__arrow" size={16} aria-hidden="true" />
           </a>
 
-          <ul className="ct-socials" role="list">
+          <ul className="ct-socials" data-reveal="up" role="list">
             {socials.map(({ label, href, iconPath }) => (
               <li key={href}>
                 <a className="ct-link" href={href} target="_blank" rel="noopener noreferrer">
@@ -111,7 +111,7 @@ export default function ContactGrid() {
             ))}
           </ul>
 
-          <div className="ct-where">
+          <div className="ct-where" data-reveal="up">
             <p><MapPin size={18} aria-hidden="true" />Philippines · Remote-friendly worldwide</p>
             <a className="portfolio-contact-section__top" href="#home" aria-label="Back to top">
               <ArrowUp size={18} aria-hidden="true" />

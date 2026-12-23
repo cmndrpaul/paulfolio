@@ -308,15 +308,10 @@ body {
 }
 
 /* ---------- 8. Preferences ----------
-   Reduced motion is a gentler equivalent, not silence: the reveal becomes a
-   short cross-fade instead of a 0.01ms cut. tokens.css sets every duration
+   Reduced motion is a gentler equivalent, not silence: hovers keep a short
+   cross-fade instead of a 0.01ms cut. tokens.css sets every duration
    to 0.01ms with !important; this sits later in the cascade so it wins. */
 @media (prefers-reduced-motion: reduce) {
-  [data-reveal] {
-    transform: none !important;
-    transition: opacity 200ms ease !important;
-    transition-duration: 200ms !important;
-  }
   .bento__card,
   .rail__link,
   .rail__social,

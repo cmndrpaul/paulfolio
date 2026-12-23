@@ -1,0 +1,57 @@
+/* ============================================
+   THEME FADE - every screen size
+   lib/theme.ts sets data-theme-fade while the theme changes. The color tokens
+   themselves are animated, once, where they are declared: everything painted
+   with them moves in step. Transitions on each element would trail behind
+   their parents instead. A new themed color token belongs in both lists.
+   ============================================ */
+@property --cream { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --paper { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --white { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --navy { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --muted { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --divider { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --line { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --line-strong { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --tint { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --tint-strong { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --glass { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --orange-ink { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --panel-dark { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --portfolio-accent-ink { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --portfolio-nav-hover { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --ink { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --bronze { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --card { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --btn-line { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --btn-ink { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --btn-hover { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --hiw-ring { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --hiw-wire { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --hiw-port { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --hiw-dot { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --exp-accent { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --exp-surface { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --exp-edge { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --exp-rail { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --exp-chip { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --exp-glow { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --ct-chip { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --ct-dot { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --ct-glyph { syntax: '<color>'; inherits: true; initial-value: transparent; }
+
+/* Each element's own color transitions would lag behind the tokens. */
+html[data-theme-fade] body * { transition-property: transform, translate, scale, opacity !important; }
+
+html[data-theme-fade], html[data-theme-fade] :is(.portfolio-shell, .jp-hero, .portfolio-process, .jp-exp, .portfolio-contact-section) {
+  transition-duration: 320ms !important;
+  transition-timing-function: ease !important;
+}
+html[data-theme-fade] { transition-property: --cream, --paper, --white, --navy, --muted, --divider, --line, --line-strong, --tint, --tint-strong, --glass, --orange-ink, --panel-dark !important; }
+html[data-theme-fade] .portfolio-shell { transition-property: --portfolio-accent-ink, --portfolio-nav-hover !important; }
+html[data-theme-fade] .jp-hero { transition-property: --ink, --muted, --bronze, --line, --card, --btn-line, --btn-ink, --btn-hover !important; }
+html[data-theme-fade] .portfolio-process { transition-property: --hiw-ring, --hiw-wire, --hiw-port, --hiw-dot !important; }
+html[data-theme-fade] .jp-exp { transition-property: --ink, --muted, --exp-accent, --exp-surface, --exp-edge, --exp-rail, --exp-chip, --exp-glow !important; }
+html[data-theme-fade] .portfolio-contact-section { transition-property: --ct-chip, --ct-dot, --ct-glyph !important; }
+/* Dark theme inverts these two logos. */
+html[data-theme-fade] :is(.contributions__logo, .tool-logos img[src='/icons/openai.svg']) { transition: filter 320ms ease !important; }

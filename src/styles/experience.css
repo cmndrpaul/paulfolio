@@ -1,0 +1,120 @@
+/* ============================================
+   EXPERIENCE - ported from the experience.html design: sizes, radii and the
+   colors of both themes are the design's own. The width and side margins come
+   from .portfolio-main, so the section lines up with its neighbors.
+   ============================================ */
+.jp-exp {
+  --ink: #0b1f41;
+  --muted: #58627a;
+  --exp-accent: #805a14;
+  --exp-surface: #fdfdf9;
+  --exp-edge: #b9bcc4;
+  --exp-rail: #c9cbc9;
+  --exp-chip: #ecece7;
+  --exp-glow: rgba(243, 213, 127, .6);
+  padding: 72px 0 0; /* the contact section brings its own space above */
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(32px, 4.5vw, 64px);
+  color: var(--ink);
+  font-family: "Segoe UI", Inter, sans-serif;
+}
+[data-theme='dark'] .jp-exp {
+  --ink: #edf0f6;
+  --muted: #a6a8ac;
+  --exp-accent: #f6d673;
+  --exp-surface: #0b1120;
+  --exp-edge: #2a3140;
+  --exp-rail: #2a3140;
+  --exp-chip: #1b2233;
+  --exp-glow: rgba(246, 214, 115, .22);
+}
+.jp-exp *, .jp-exp *::before, .jp-exp *::after { box-sizing: border-box; }
+.jp-exp :is(h2, h3, p, ol, ul) { margin: 0; padding: 0; }
+.jp-exp :is(ol, ul) { list-style: none; }
+
+/* The heading stays in place while the jobs scroll past it. */
+.jp-exp__intro { position: sticky; top: 120px; align-self: start; margin-bottom: 0; }
+/* Size, weight and spacing come from .portfolio-heading, shared with Projects and Services. */
+.jp-exp h2 { color: var(--navy); font-family: var(--font-display); }
+.jp-exp .jp-exp__lead { margin-top: 14px; color: var(--ink); font-size: clamp(1.75rem, 1.4rem + 2.2vw, 3rem); line-height: 1.12; letter-spacing: -.03em; font-weight: 400; }
+.jp-exp__lead span { display: block; color: var(--muted); }
+
+.jp-exp__track { --dot-top: 44px; position: relative; }
+.jp-exp__list { display: flex; flex-direction: column; gap: 26px; }
+.jp-exp__item { position: relative; padding-left: 52px; }
+.jp-exp__item::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: var(--dot-top);
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--exp-edge);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--exp-edge) 4px, var(--cream) 4.5px);
+  transition: border-color .3s;
+}
+.jp-exp__item.is-passed::before { border-color: var(--exp-accent); }
+.jp-exp__item:not(:last-child)::after { content: ''; position: absolute; left: 9px; top: 66px; bottom: -70px; width: 2px; background: var(--exp-rail); }
+
+/* The moving dot and the line that fills behind it. */
+.jp-exp__dot, .jp-exp__fill { position: absolute; top: 0; pointer-events: none; transition: transform .55s cubic-bezier(.22, 1, .36, 1); }
+.jp-exp__dot {
+  z-index: 3;
+  left: 0;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--exp-accent);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--exp-accent) 4px, var(--cream) 4.5px);
+  box-shadow: 0 0 0 5px var(--exp-glow);
+  transform: translateY(var(--dot-y, var(--dot-top)));
+}
+.jp-exp__fill {
+  z-index: 0;
+  left: 9px;
+  top: calc(var(--dot-top) + 10px);
+  width: 2px;
+  height: 100px;
+  background: var(--exp-accent);
+  transform: scaleY(var(--fill, 0));
+  transform-origin: top;
+}
+
+.jp-exp__card { padding: 28px; border: 1px solid var(--exp-edge); border-radius: 22px; background: var(--exp-surface); transition: border-color .3s; }
+.jp-exp__item.is-active .jp-exp__card { border-color: var(--exp-accent); }
+.jp-exp__top { display: flex; align-items: center; gap: 16px; }
+.jp-exp__logo { flex: none; width: 56px; height: 56px; border: 1px solid var(--exp-rail); border-radius: 14px; }
+.jp-exp h3 { font-size: 21px; line-height: 1.3; font-weight: 700; letter-spacing: -.02em; }
+.jp-exp .jp-exp__place { margin-top: 2px; font-size: 16px; line-height: 1.45; font-weight: 600; color: var(--muted); }
+.jp-exp__now { flex: none; align-self: flex-start; margin-left: auto; padding: 3px 11px; border: 1px solid var(--exp-accent); border-radius: 14px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--exp-accent); }
+.jp-exp .jp-exp__text { margin: 14px 0 16px; font-size: 16px; line-height: 1.6; color: var(--muted); }
+.jp-exp__tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.jp-exp__tags li { padding: 4px 12px; border-radius: 14px; background: var(--exp-chip); font-size: 14px; line-height: 20px; color: var(--muted); }
+
+@media (min-width: 861px) and (max-width: 1180px) { .jp-exp .jp-exp__lead { font-size: 3.4vw; } }
+
+/* Phone and small tablet: heading on top, not sticky. */
+@media (max-width: 860px) {
+  .jp-exp { padding: 40px 0 0; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .jp-exp__intro { position: static; }
+  .jp-exp__list { gap: 20px; }
+  .jp-exp__item { padding-left: 32px; }
+  .jp-exp__track { --dot-top: 36px; }
+  .jp-exp__item:not(:last-child)::after { top: 58px; bottom: -56px; }
+  .jp-exp__card { padding: 20px; border-radius: 20px; }
+  .jp-exp__top { gap: 12px; flex-wrap: wrap; }
+  .jp-exp__top > div { flex: 1 1 0; min-width: 0; }
+  .jp-exp__logo { width: 48px; height: 48px; }
+  .jp-exp__now { margin-left: 0; }
+  .jp-exp h3 { font-size: 18px; }
+  .jp-exp .jp-exp__place { font-size: 15px; }
+}
+@media (max-width: 480px) {
+  .jp-exp .jp-exp__lead { font-size: min(8vw, 2rem); }
+  /* "Current" moves under the job title. */
+  .jp-exp__top > div { flex-basis: calc(100% - 60px); }
+  .jp-exp__now { margin: -4px 0 0 60px; }
+}
