@@ -10,7 +10,7 @@ npm run dev
 npm run build
 ```
 
-Vite serves the development site at http://localhost:5173/ and writes the production build to `dist/`.
+Vite serves the development site at http://localhost:5180/ and writes the production build to `dist/`.
 
 ## Update the portfolio
 
