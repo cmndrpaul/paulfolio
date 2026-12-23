@@ -49,7 +49,11 @@ export default function Home() {
         </div>
       </section>
       <section className="portfolio-tools" aria-label="Tools I work with">
-        <ToolLogos />
+        <div className="portfolio-tools__marquee">
+          <ToolLogos />
+          {/* The copy follows the first list, so the loop has no gap. */}
+          <ToolLogos aria-hidden="true" />
+        </div>
       </section>
     </>
   )

@@ -267,7 +267,33 @@ body { overflow-x: clip; animation: none; }
 .tool-logos { display: flex; flex-wrap: wrap; gap: 12px 16px; list-style: none; }
 .tool-logos :is(img, svg) { width: 24px; height: 24px; object-fit: contain; }
 [data-theme='dark'] .tool-logos img[src='/icons/openai.svg'] { filter: brightness(0) invert(1); }
-.portfolio-tools .tool-logos { gap: 14px clamp(12px, 1.6vw, 24px); }
+/* One line on every screen. Each list is at least as wide as the row, and both
+   slide left by their own width, so the copy lands where the first one started. */
+.portfolio-tools__marquee {
+  display: flex;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+}
+.portfolio-tools .tool-logos {
+  flex: none;
+  flex-wrap: nowrap;
+  justify-content: space-around;
+  gap: 0;
+  min-width: 100%;
+  animation: tools-marquee 45s linear infinite;
+}
+.portfolio-tools .tool-logos li { padding-inline: 14px; }
+@keyframes tools-marquee { to { transform: translateX(-100%); } }
+@media (hover: hover) {
+  .portfolio-tools__marquee:hover .tool-logos { animation-play-state: paused; }
+}
+/* Standing still, the row can be swiped instead. */
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-tools__marquee { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+  .portfolio-tools .tool-logos { animation: none; }
+  .portfolio-tools .tool-logos[aria-hidden] { display: none; }
+}
 .portfolio-tools .tool-logos :is(img, svg) { width: 26px; height: 26px; }
 
 .portfolio-section, .portfolio-main > .pgrid {

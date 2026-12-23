@@ -1,4 +1,5 @@
-﻿import {
+﻿import type { ComponentProps } from 'react'
+import {
   siBootstrap, siCss, siFirebase, siFlutter,
   siGithub, siHtml5, siJavascript, siLaravel, siMysql, siNextdotjs,
   siPhp, siReact, siSupabase, siTailwindcss, siTypescript, siVercel,
@@ -29,9 +30,9 @@ export const portfolioTools = [
   { title: 'Google Workspace', src: '/icons/googleworkspace.svg' },
 ]
 
-export default function ToolLogos({ items = portfolioTools }: { items?: readonly Tool[] }) {
+export default function ToolLogos({ items = portfolioTools, ...props }: { items?: readonly Tool[] } & ComponentProps<'ul'>) {
   return (
-    <ul className="tool-logos" role="list">
+    <ul className="tool-logos" role="list" {...props}>
       {items.map((tool) => (
         <li key={tool.title}>
           {'src' in tool ? (
