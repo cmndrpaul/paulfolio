@@ -142,26 +142,11 @@
 }
 
 .ct-where {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
   margin-top: 18px;
   color: var(--muted);
 }
 .ct-where p { display: flex; align-items: center; gap: 8px; }
 .ct-where svg { flex: none; }
-.portfolio-contact-section__top {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--tint-strong);
-  color: var(--navy);
-}
-.portfolio-contact-section__top:is(:hover, :focus-visible) { color: var(--orange-ink); }
 
 /* ---------- Right: the card ---------- */
 .ct-panel {

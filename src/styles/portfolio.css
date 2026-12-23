@@ -511,12 +511,12 @@ a.project-card__action::after { content: ''; position: absolute; inset: 0; }
 
 @media (prefers-reduced-motion: no-preference) {
   :root:not([data-a11y-motion='true']) .portfolio-shell
-    :is(button:not(:disabled), .portfolio-nav a, .portfolio-contact, .jp-hero__btn, .portfolio-footer__links a, .portfolio-contact-section__top) {
+    :is(button:not(:disabled), .portfolio-nav a, .portfolio-contact, .jp-hero__btn, .portfolio-footer__links a) {
     transition: scale 150ms var(--ease-out), translate 110ms var(--ease-out), transform 180ms var(--ease-out),
       color 150ms, background-color 150ms, border-color 150ms, box-shadow 150ms;
   }
   :root:not([data-a11y-motion='true']) .portfolio-shell
-    :is(button:not(:disabled), .portfolio-nav a, .portfolio-contact, .jp-hero__btn, .portfolio-footer__links a, .portfolio-contact-section__top):active {
+    :is(button:not(:disabled), .portfolio-nav a, .portfolio-contact, .jp-hero__btn, .portfolio-footer__links a):active {
     scale: .95;
   }
 }

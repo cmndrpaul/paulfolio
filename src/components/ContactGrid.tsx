@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
-import { ArrowUp, ArrowUpRight, EnvelopeSimple, FileText, MapPin, Phone } from '@/components/slab'
+import { ArrowUpRight, EnvelopeSimple, FileText, MapPin, Phone } from '@/components/slab'
 import { BookCallForm, InquiryForm } from '@/components/ContactForms'
 import { profile } from '@/data/profile'
 
@@ -113,9 +113,6 @@ export default function ContactGrid() {
 
           <div className="ct-where" data-reveal="up">
             <p><MapPin size={18} aria-hidden="true" />Philippines · Remote-friendly worldwide</p>
-            <a className="portfolio-contact-section__top" href="#home" aria-label="Back to top">
-              <ArrowUp size={18} aria-hidden="true" />
-            </a>
           </div>
         </div>
 
