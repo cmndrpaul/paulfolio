@@ -13,11 +13,11 @@ export type PortfolioProject = {
 export const portfolioProjects: PortfolioProject[] = [
   {
     id: 'cmndr-pms',
-    name: 'Cmndr PMS',
+    name: 'Cmndrpaul PMS',
     technologies: ['TypeScript', 'JavaScript', 'CSS', 'HTML'],
     category: 'Project management',
     description: 'A project management system that keeps tasks and code in one place.',
-    imageBase: '/projects/cmndrcrm-site',
+    imageBase: '/projects/cmndr-pms',
     websiteUrl: 'https://cmndrpaul-crm-showcase.vercel.app/',
   },
   {
