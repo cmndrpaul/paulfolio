@@ -12,6 +12,15 @@ export type PortfolioProject = {
 
 export const portfolioProjects: PortfolioProject[] = [
   {
+    id: 'balikan',
+    name: 'Balikan',
+    technologies: ['Next.js', 'Supabase', 'Gemini'],
+    category: 'Reel library',
+    description: 'A reel library that sorts saved reels with AI and finds them by keyword.',
+    imageBase: '/projects/balikan',
+    websiteUrl: 'https://balikan-cmndrpaul.vercel.app/',
+  },
+  {
     id: 'cmndr-pms',
     name: 'Cmndrpaul PMS',
     technologies: ['TypeScript', 'JavaScript', 'CSS', 'HTML'],
@@ -73,6 +82,14 @@ export const portfolioProjects: PortfolioProject[] = [
     websiteUrl: 'https://commonplace-dun-two.vercel.app/',
   },
   {
+    id: 'school-management',
+    name: 'School Management System',
+    technologies: ['Next.js', 'PostgreSQL'],
+    category: 'School administration',
+    description: 'A school platform for enrollment, attendance, grades, and DepEd forms.',
+    imageBase: '/projects/school-management',
+  },
+  {
     id: 'cvsufound',
     name: 'CvSUFound',
     technologies: ['TypeScript', 'Next.js', 'React', 'Tailwind CSS', 'Supabase'],
@@ -81,14 +98,6 @@ export const portfolioProjects: PortfolioProject[] = [
     imageBase: '/projects/cvsufound-image',
     previewFit: 'center',
     websiteUrl: 'https://cvsufound.vercel.app/',
-  },
-  {
-    id: 'school-management',
-    name: 'School Management System',
-    technologies: ['Next.js', 'PostgreSQL'],
-    category: 'School administration',
-    description: 'A school platform for enrollment, attendance, grades, and DepEd forms.',
-    imageBase: '/projects/school-management',
   },
   {
     id: 'portal',
