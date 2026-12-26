@@ -397,7 +397,7 @@ body { overflow-x: clip; animation: none; }
 .project-card__link:focus-visible { outline: none; }
 /* A thin gold ring around the pressed card, like the theme button's outline. It stays while the card's link has focus, so it also
    shows for keyboards and marks the card you came back from. */
-.project-card:is(:active, :has(:focus)) { outline: 1px solid var(--orange-ink); outline-offset: 3px; }
+.project-card:is(:active, :has(:focus)), .project-page__more a:is(:active, :focus) { outline: 1px solid var(--orange-ink); outline-offset: 3px; }
 /* The arrow to the live site stays above that cover. */
 a.project-card__action { position: relative; z-index: 1; }
 /* Same height as the arrow, so both kinds of card line up. */
