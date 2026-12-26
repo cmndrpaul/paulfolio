@@ -116,6 +116,10 @@ export default function App() {
       <a href="#main-content" className="skip-link">Skip to main content</a>
       <div className="portfolio-scroll-marker" ref={sentinel} aria-hidden="true" />
       <header className="portfolio-header" data-compact={compact} data-menu-open={menuOpen} ref={header}
+        onBlur={(event) => {
+          // Tabbing past the menu would land on the page hidden behind it.
+          if (mobileHeader && menuOpen && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false)
+        }}
         onKeyDown={(event) => {
           if (event.key !== 'Escape' || !mobileHeader || !menuOpen) return
           setMenuOpen(false)
@@ -129,9 +133,9 @@ export default function App() {
           <div className="portfolio-header__menu" id="portfolio-menu" inert={mobileHeader && !menuOpen}>
             <div className="portfolio-header__menu-body">
               <nav className="portfolio-nav" aria-label="Main navigation">
-                {navigation.map(([id, label]) => (
+                {navigation.map(([id, label], i) => (
                   <a key={id} href={`${home}#${id}`} aria-current={activeSection === id ? 'location' : undefined}
-                    onClick={() => setMenuOpen(false)}>{label}</a>
+                    onClick={() => setMenuOpen(false)}><span className="portfolio-nav__number" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{label}</a>
                 ))}
                 <a className="portfolio-nav__contact" href={`${home}#contact`}
                   onClick={() => setMenuOpen(false)}>Let’s Talk <ArrowRight size={15} aria-hidden="true" /></a>
