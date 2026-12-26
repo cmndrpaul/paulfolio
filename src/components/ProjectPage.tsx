@@ -16,8 +16,8 @@ export default function ProjectPage({ project }: { project: PortfolioProject }) 
             <p className="project-page__lead">{project.details}</p>
           </div>
           {project.websiteUrl ? (
-            <a className="project-page__visit" href={project.websiteUrl}>
-              Visit site<ArrowUpRight size={16} weight="bold" aria-hidden="true" />
+            <a className="project-page__visit" href={project.websiteUrl} target="_blank" rel="noopener noreferrer">
+              Visit site<span className="sr-only"> (opens in a new tab)</span><ArrowUpRight size={16} weight="bold" aria-hidden="true" />
             </a>
           ) : (
             <p className="project-page__nolink">No public link</p>

@@ -21,6 +21,7 @@ html {
   /* Native smooth scrolling for section links. */
   scroll-behavior: smooth;
   scroll-padding-top: 96px;
+  -webkit-tap-highlight-color: transparent; /* no blue box when tapping on phones; every element inherits it */
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

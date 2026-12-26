@@ -13,6 +13,8 @@ export function usePages() {
   useEffect(() => {
     let shown = pageAt(window.location.pathname)
     let homeScroll: number | undefined
+    let openedCard: HTMLElement | undefined
+    let timer = 0
 
     function show(next: typeof shown) {
       if (!shown) {
@@ -33,25 +35,41 @@ export function usePages() {
       if (next === notFound) return // a file, or an address only the server knows
 
       event.preventDefault()
-      window.history.pushState(null, '', link.href)
-      show(next)
-      const section = document.getElementById(link.hash.slice(1))
-      if (section) section.scrollIntoView({ behavior: 'instant' })
-      else window.scrollTo({ top: 0, behavior: 'instant' })
-      document.getElementById('main-content')?.focus({ preventScroll: true })
+      clearTimeout(timer)
+      const open = () => {
+        window.history.pushState(null, '', link.href)
+        show(next)
+        const section = document.getElementById(link.hash.slice(1))
+        if (section) section.scrollIntoView({ behavior: 'instant' })
+        else window.scrollTo({ top: 0, behavior: 'instant' })
+        document.getElementById('main-content')?.focus({ preventScroll: true })
+      }
+      openedCard = link.closest('.project-card') ? link : undefined
+      if (!openedCard) return open()
+      // Long enough to see the ring around the card. Safari does not focus tapped links itself.
+      openedCard.focus({ preventScroll: true })
+      timer = window.setTimeout(open, 150)
     }
 
     // The browser's back and forward buttons.
     function onPopState() {
+      clearTimeout(timer)
       const next = pageAt(window.location.pathname)
       if (next === shown) return
       show(next)
-      if (!next && homeScroll !== undefined) window.scrollTo({ top: homeScroll, behavior: 'instant' })
+      if (next || homeScroll === undefined) return
+      const top = homeScroll
+      // With a #section in the address, the browser jumps there right after this event.
+      requestAnimationFrame(() => {
+        window.scrollTo({ top, behavior: 'instant' })
+        openedCard?.focus({ preventScroll: true })
+      })
     }
 
     document.addEventListener('click', onClick)
     window.addEventListener('popstate', onPopState)
     return () => {
+      clearTimeout(timer)
       document.removeEventListener('click', onClick)
       window.removeEventListener('popstate', onPopState)
     }

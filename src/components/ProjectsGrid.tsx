@@ -28,7 +28,8 @@ function ProjectCard({ project, ...props }: { project: PortfolioProject } & Comp
         <div className="project-card__footer">
           <p>{project.technologies.join(' · ')}</p>
           {project.websiteUrl ? (
-            <a className="project-card__action" href={project.websiteUrl} aria-label={`Visit ${project.name}`}>
+            <a className="project-card__action" href={project.websiteUrl} target="_blank" rel="noopener noreferrer"
+              aria-label={`Visit ${project.name} (opens in a new tab)`}>
               <ArrowUpRight size={16} weight="bold" aria-hidden="true" />
             </a>
           ) : (
