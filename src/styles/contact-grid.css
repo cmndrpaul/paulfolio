@@ -264,6 +264,46 @@
   translate: 0 -50%;
   color: var(--navy);
   pointer-events: none;
+  transition: rotate 200ms var(--ease-out);
+}
+/* The open list, in the site's own style. It is still the browser's own select, so
+   keyboard, screen readers and "required" work as usual; browsers without
+   base-select show their system list instead. */
+@supports (appearance: base-select) {
+  .ct-select select, .ct-select ::picker(select) { appearance: base-select; }
+  .ct-select select { align-items: center; }
+  .ct-select select:hover { background: var(--white); }
+  .ct-select select::picker-icon { display: none; }
+  .ct-select:has(select:open) svg { rotate: 180deg; }
+  .ct-select ::picker(select) {
+    margin-block: 6px;
+    padding: 6px;
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    background: var(--white);
+    color: var(--navy);
+    box-shadow: 0 18px 30px -18px rgba(4, 7, 15, .5);
+    opacity: 0;
+    translate: 0 -6px;
+    transition: opacity 160ms, translate 200ms var(--ease-out), display 200ms allow-discrete, overlay 200ms allow-discrete;
+  }
+  [data-theme='dark'] .ct-select ::picker(select) { box-shadow: 0 18px 30px -14px #000; }
+  .ct-select ::picker(select):popover-open { opacity: 1; translate: 0; }
+  @starting-style { .ct-select ::picker(select):popover-open { opacity: 0; translate: 0 -6px; } }
+  .ct-select option {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: 9px;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .ct-select option[value=''] { display: none; }
+  .ct-select option:is(:hover, :focus-visible) { outline: none; background: var(--tint-strong); }
+  .ct-select option:checked { font-weight: 650; }
+  .ct-select option::checkmark { order: 1; color: var(--orange-ink); }
 }
 
 .ct-form__footer {
@@ -275,6 +315,7 @@
   margin-top: 14px;
 }
 .ct-form__status { flex: 1 1 220px; color: var(--muted); font-size: 14px; }
+.ct-form__status a { text-decoration: underline; text-underline-offset: .2em; }
 .ct-form__status[data-tone='error'] { color: var(--error); font-weight: 600; }
 .ct-submit {
   display: inline-flex;
@@ -291,7 +332,17 @@
   box-shadow: var(--shadow-btn);
 }
 .ct-submit:focus-visible { border-radius: var(--radius-pill); }
-.ct-submit:disabled { opacity: .6; cursor: progress; }
+.ct-submit:disabled { opacity: .8; cursor: progress; }
+/* Takes the arrow's place, so the button keeps its width. */
+.ct-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: ct-spin 800ms linear infinite;
+}
+@keyframes ct-spin { to { transform: rotate(360deg); } }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   :root:not([data-a11y-motion='true']) .ct-submit:not(:disabled):hover { transform: translateY(-2px); }
 }
@@ -390,6 +441,8 @@
   text-align: center;
 }
 .ct-sent > svg { width: 52px; height: 52px; color: var(--success); }
+:root:not([data-a11y-motion='true']) .ct-sent > svg { animation: ct-pop 500ms 180ms var(--ease-out) backwards; }
+@keyframes ct-pop { from { opacity: 0; transform: scale(.5); } }
 .ct-sent h3 { font-size: clamp(24px, 3vw, 30px); letter-spacing: -.03em; }
 .ct-sent h3:focus { outline: none; }
 .ct-sent p { max-width: 38ch; color: var(--muted); }

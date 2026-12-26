@@ -1,10 +1,63 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { fileURLToPath, URL } from 'node:url'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { portfolioProjects } from './src/data/portfolio-projects'
+import { legalPages } from './src/data/legal'
+
+const SITE = 'https://johnpaulgonzaga.vercel.app'
+
+/** Each project and legal page gets its own HTML, so search engines and link previews see
+    its title, address and image rather than the home page's. Also fills the sitemap. */
+function writePages() {
+  const dist = (path: string) => fileURLToPath(new URL(`./dist/${path}`, import.meta.url))
+  const home = readFileSync(dist('index.html'), 'utf8')
+
+  const pages = [
+    ...portfolioProjects.map(({ id, name, description, imageBase, previewWidths }) => (
+      { path: `projects/${id}`, name, description, image: `${SITE}${imageBase}-${Math.max(...(previewWidths ?? [1200]))}.webp` })),
+    ...legalPages.map(({ id, name, description }) => ({ path: id, name, description, image: undefined })),
+  ]
+  for (const { path, name, description, image } of pages) {
+    const url = `${SITE}/${path}`
+    const title = `${name} — John Paul Gonzaga`
+    let html = home
+    const set = (tag: string, value: string) => {
+      const pattern = new RegExp(`(${tag}")[^"]*(")`)
+      if (!pattern.test(html)) throw new Error(`Static pages: ${tag} not found in index.html`)
+      html = html.replace(pattern, (_, start, end) => start + value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;') + end)
+    }
+    set('rel="canonical" href=', url)
+    set('name="description" content=', description)
+    for (const prefix of ['property="og:', 'name="twitter:']) {
+      set(`${prefix}url" content=`, url)
+      set(`${prefix}title" content=`, title)
+      set(`${prefix}description" content=`, description)
+      if (!image) continue
+      set(`${prefix}image" content=`, image)
+      set(`${prefix}image:alt" content=`, `Preview of ${name}`)
+    }
+    // These describe the home page's JPEG, not this image.
+    if (image) html = html.replace(/\s*<meta property="og:image:(type|width|height)"[^>]*>/g, '')
+    html = html.replace(/<title>[^<]*<\/title>/, () => `<title>${title.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</title>`)
+    mkdirSync(dist(path), { recursive: true })
+    writeFileSync(dist(`${path}/index.html`), html)
+  }
+
+  // Vercel serves this, with a real 404 status, for any address that does not exist.
+  writeFileSync(dist('404.html'), home
+    .replace(/<title>[^<]*/, '<title>Page not found — John Paul Gonzaga')
+    .replace(/(name="robots" content=")[^"]*/, '$1noindex')
+    .replace(/\s*<link rel="canonical"[^>]*>/, ''))
+
+  const entries = pages.map(({ path }) => `  <url><loc>${SITE}/${path}</loc></url>\n`).join('')
+  writeFileSync(dist('sitemap.xml'), readFileSync(dist('sitemap.xml'), 'utf8').replace('</urlset>', `${entries}</urlset>`))
+}
 
 export default defineConfig({
   plugins: [
     react(),
+    { name: 'static-pages', apply: 'build', closeBundle: writePages },
     {
       name: 'inline-entry-css',
       apply: 'build',

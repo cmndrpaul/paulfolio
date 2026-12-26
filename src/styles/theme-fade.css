@@ -39,11 +39,14 @@
 @property --ct-chip { syntax: '<color>'; inherits: true; initial-value: transparent; }
 @property --ct-dot { syntax: '<color>'; inherits: true; initial-value: transparent; }
 @property --ct-glyph { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --nf-ink { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --nf-sky { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --nf-cloud { syntax: '<color>'; inherits: true; initial-value: transparent; }
 
 /* Each element's own color transitions would lag behind the tokens. */
 html[data-theme-fade] body * { transition-property: transform, translate, scale, opacity !important; }
 
-html[data-theme-fade], html[data-theme-fade] :is(.portfolio-shell, .jp-hero, .portfolio-process, .jp-exp, .portfolio-contact-section) {
+html[data-theme-fade], html[data-theme-fade] :is(.portfolio-shell, .jp-hero, .portfolio-process, .jp-exp, .portfolio-contact-section, .not-found) {
   transition-duration: 320ms !important;
   transition-timing-function: ease !important;
 }
@@ -53,5 +56,6 @@ html[data-theme-fade] .jp-hero { transition-property: --ink, --muted, --bronze, 
 html[data-theme-fade] .portfolio-process { transition-property: --hiw-ring, --hiw-wire, --hiw-port, --hiw-dot !important; }
 html[data-theme-fade] .jp-exp { transition-property: --ink, --muted, --exp-accent, --exp-surface, --exp-edge, --exp-rail, --exp-chip, --exp-glow !important; }
 html[data-theme-fade] .portfolio-contact-section { transition-property: --ct-chip, --ct-dot, --ct-glyph !important; }
+html[data-theme-fade] .not-found { transition-property: --nf-ink, --nf-sky, --nf-cloud !important; }
 /* Dark theme inverts these two logos. */
 html[data-theme-fade] :is(.contributions__logo, .tool-logos img[src='/icons/openai.svg']) { transition: filter 320ms ease !important; }

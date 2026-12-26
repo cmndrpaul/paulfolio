@@ -182,26 +182,35 @@ body { overflow-x: clip; animation: none; }
 .portfolio-footer__inner {
   width: min(calc(100% - 2 * var(--portfolio-gutter)), var(--portfolio-width));
   margin-inline: auto;
-  padding: clamp(22px, 3vw, 30px) 0 clamp(18px, 2.5vw, 24px);
+  padding: clamp(40px, 5vw, 64px) 0 clamp(18px, 2.5vw, 24px);
 }
 .portfolio-footer a { transition: color 150ms, border-color 150ms; }
 .portfolio-footer__top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 14px 28px;
-  padding-bottom: clamp(14px, 2vw, 18px);
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr auto;
+  gap: 40px clamp(28px, 5vw, 72px);
+  padding-bottom: clamp(32px, 4vw, 48px);
   border-bottom: 1px solid var(--footer-line);
+  font-size: 15px;
 }
-.portfolio-footer__nav, .portfolio-footer__services ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 24px;
-  list-style: none;
+.portfolio-footer .portfolio-brand { color: var(--footer-ink); font-size: 18px; }
+.portfolio-footer__about p { max-width: 34ch; margin: 16px 0 20px; line-height: 1.6; }
+.portfolio-footer__column h2 { margin-bottom: 12px; color: var(--footer-ink); font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.portfolio-footer__column ul { list-style: none; }
+.portfolio-footer__column li { padding: 7px 0; overflow-wrap: anywhere; }
+.portfolio-footer__column a { display: inline-block; padding: 7px 0; margin: -7px 0; }
+.portfolio-footer__column a:is(:hover, :focus-visible) { color: var(--footer-ink); }
+.portfolio-footer__column .portfolio-footer__talk {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 0;
+  padding: 4px 0;
+  border-bottom: 2px solid var(--orange);
+  color: var(--footer-ink);
+  font-weight: 650;
 }
-.portfolio-footer__nav a { font-size: 14.5px; font-weight: 600; }
-.portfolio-footer :is(.portfolio-footer__nav, .portfolio-footer__services) a:is(:hover, :focus-visible) { color: var(--footer-ink); }
+.portfolio-footer__talk svg { transition: transform 200ms var(--ease-out); }
 .portfolio-footer__links { display: flex; gap: 6px; list-style: none; }
 .portfolio-footer__links a {
   display: grid;
@@ -232,24 +241,25 @@ body { overflow-x: clip; animation: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
   :root:not([data-a11y-motion='true']) .portfolio-footer__links a:is(:hover, :focus-visible) { transform: translateY(-3px); }
+  :root:not([data-a11y-motion='true']) .portfolio-footer__talk:is(:hover, :focus-visible) svg { transform: translateX(3px); }
 }
-.portfolio-footer__services {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 24px;
-  margin-top: 14px;
-  font-size: 14px;
-}
-.portfolio-footer__services p { color: var(--footer-ink); font-weight: 700; }
 .portfolio-footer__bottom {
   display: flex;
-  justify-content: space-between;
   flex-wrap: wrap;
   gap: 4px 24px;
   margin-top: clamp(16px, 2.5vw, 22px);
   font-size: 13.5px;
 }
+.portfolio-footer__bottom nav { margin-left: auto; }
+.portfolio-footer__bottom ul { display: flex; gap: 4px 24px; list-style: none; }
+.portfolio-footer__bottom a { display: inline-block; padding: 6px 0; margin: -6px 0; }
+.portfolio-footer__bottom a:is(:hover, :focus-visible, [aria-current]) { color: var(--footer-ink); }
+@media (max-width: 960px) {
+  .portfolio-footer__top { grid-template-columns: 1fr 1fr; }
+  .portfolio-footer__about, .portfolio-footer__column:last-child { grid-column: 1 / -1; }
+}
+/* No room beside the text: the links get their own line. */
+@media (max-width: 480px) { .portfolio-footer__bottom nav { flex-basis: 100%; margin-left: 0; margin-top: 8px; } }
 
 .portfolio-heading h2 {
   font-weight: 750;
@@ -381,27 +391,36 @@ body { overflow-x: clip; animation: none; }
   color: var(--navy);
   transition: color 150ms, background-color 150ms;
 }
-/* The link covers the whole card. It must not be transformed or positioned
-   itself, or this area would shrink to the circle. */
-a.project-card__action::after { content: ''; position: absolute; inset: 0; }
+/* The title link covers the whole card and leads to the project page. It must
+   not be transformed or positioned itself, or this area would shrink to the text. */
+.project-card__link::after { content: ''; position: absolute; inset: 0; }
+.project-card__link:focus-visible { outline: none; }
+.project-card__link:focus-visible::after { border-radius: var(--radius-card); outline: 2px solid var(--orange-ink); outline-offset: -3px; }
+/* The arrow to the live site stays above that cover. */
+a.project-card__action { position: relative; z-index: 1; }
 /* Same height as the arrow, so both kinds of card line up. */
 .project-card__nolink { display: flex; align-items: center; flex: none; min-height: 44px; font-weight: 700; white-space: nowrap; }
 .project-card__action:focus-visible { border-radius: 50%; outline: 2px solid var(--orange-ink); outline-offset: 3px; }
 
 @media (hover: hover) {
-  .project-card:hover { border-color: var(--line-strong); box-shadow: 0 18px 30px -18px rgba(4, 7, 15, .5); }
-  [data-theme='dark'] .project-card:hover { box-shadow: 0 18px 30px -14px #000; }
-  .project-card:hover a.project-card__action { background: var(--orange); color: var(--plate-ink); }
+  /* The next-project and Let's-talk cards lift the same way. */
+  :is(.project-card, .project-page__more a):hover { border-color: var(--line-strong); box-shadow: 0 18px 30px -18px rgba(4, 7, 15, .5); }
+  [data-theme='dark'] :is(.project-card, .project-page__more a):hover { box-shadow: 0 18px 30px -14px #000; }
+  a.project-card__action:hover { background: var(--orange); color: var(--plate-ink); }
   /* The ring thickens the outline without moving anything. */
   .project-more button:hover { border-color: var(--orange-ink); box-shadow: 0 0 0 1px var(--orange-ink); }
   .portfolio-service-card:hover { border-color: var(--orange-ink); }
+  /* The project cards' shadow colors, sized for a small button. */
+  .portfolio-theme.theme-btn:hover { border-color: var(--orange-ink); box-shadow: 0 8px 12px -5px rgba(4, 7, 15, .5); }
+  [data-theme='dark'] .portfolio-theme.theme-btn:hover { box-shadow: 0 8px 12px -4px #000; }
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  :root:not([data-a11y-motion='true']) .project-card {
+  :root:not([data-a11y-motion='true']) :is(.project-card, .project-page__more a) {
     transition: border-color 180ms, box-shadow 200ms, transform 200ms var(--ease-out);
   }
-  :root:not([data-a11y-motion='true']) :is(.project-card, .project-more button):hover { transform: translateY(-3px); }
+  :root:not([data-a11y-motion='true']) :is(.project-card, .project-page__more a, .project-more button):hover { transform: translateY(-3px); }
+  :root:not([data-a11y-motion='true']) .portfolio-theme:hover { transform: translateY(-1.5px); }
   :root:not([data-a11y-motion='true']) .project-card__preview img {
     transition: transform 240ms var(--ease-out);
   }
@@ -506,7 +525,6 @@ a.project-card__action::after { content: ''; position: absolute; inset: 0; }
 
 @media (max-width: 580px) {
   .project-cards, .portfolio-service-cards { grid-template-columns: minmax(0, 1fr); }
-  .portfolio-footer__nav, .portfolio-footer__services ul { column-gap: 20px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

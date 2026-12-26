@@ -1,6 +1,6 @@
 ﻿# John Paul Gonzaga
 
-A single-page portfolio for web development, design, and video work. Built with React, TypeScript, and Vite.
+A single-page portfolio for web development, design, and AI automation work. Built with React, TypeScript, and Vite.
 
 ## Run locally
 

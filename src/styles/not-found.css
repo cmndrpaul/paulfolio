@@ -1,0 +1,76 @@
+/* 404: the number sinks into the clouds. One small cloud image is used four times
+   as a mask, so it takes the theme's colors; only its position is animated. */
+/* Takes the height the header and footer leave, with the message in the middle. */
+.not-found-page { display: grid; align-items: center; }
+.not-found {
+  --nf-ink: #0B1E3F;
+  --nf-sky: rgba(96, 134, 196, .3);
+  --nf-cloud: #FFFFFF;
+  overflow: clip;
+  padding: 24px 0;
+  text-align: center;
+}
+[data-theme='dark'] .not-found {
+  --nf-ink: #F6D673;
+  --nf-sky: rgba(64, 98, 168, .34);
+  --nf-cloud: #33466E;
+}
+.not-found__sky {
+  position: relative;
+  /* The whole scene follows this size. 300px is the header, the message, the button
+     and some air, so all of it shows without scrolling; the footer comes after. */
+  font-size: clamp(150px, min(34vw, (100dvh - 300px) / 1.16), 480px);
+  max-width: 2.9em;
+  margin-inline: auto;
+  padding: .1em 0 .2em;
+  background: radial-gradient(closest-side, var(--nf-sky), transparent);
+}
+.not-found__sky p {
+  position: relative;
+  font-weight: 800;
+  line-height: .86;
+  letter-spacing: -.045em;
+  background: linear-gradient(var(--nf-ink) 18%, transparent 86%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  user-select: none;
+}
+.not-found__sky i {
+  position: absolute;
+  aspect-ratio: 5 / 2;
+  background: var(--nf-cloud);
+  -webkit-mask: url('/cloud.webp') center / 100% 100% no-repeat;
+  mask: url('/cloud.webp') center / 100% 100% no-repeat;
+}
+/* Two behind the number, two in front of its feet. */
+.not-found__sky i:nth-of-type(1) { left: 5%; top: 14%; width: 44%; opacity: .75; }
+.not-found__sky i:nth-of-type(2) { right: 4%; top: 6%; width: 46%; scale: -1 1; opacity: .7; }
+.not-found__sky i:nth-of-type(3) { left: 0; bottom: -4%; width: 54%; }
+.not-found__sky i:nth-of-type(4) { right: 0; bottom: -3%; width: 56%; scale: -1 1; }
+
+.not-found h1 { font-size: clamp(27px, 4vw, 46px); font-weight: 650; line-height: 1.15; letter-spacing: -.03em; text-wrap: balance; }
+.not-found__text { margin-top: 14px; color: var(--muted); font-size: 17px; text-wrap: balance; }
+.not-found__home {
+  display: inline-flex;
+  align-items: center;
+  min-height: 50px;
+  margin-top: 28px;
+  padding: 0 28px;
+  border-radius: var(--radius-pill);
+  background: var(--navy);
+  color: var(--cream);
+  font-weight: 650;
+  box-shadow: var(--shadow-btn);
+}
+.not-found__home:focus-visible { border-radius: var(--radius-pill); }
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-a11y-motion='true']) .not-found__sky i { animation: cloud-drift 16s ease-in-out infinite alternate; }
+  :root:not([data-a11y-motion='true']) .not-found__sky i:nth-of-type(even) { animation-duration: 21s; }
+  :root:not([data-a11y-motion='true']) .not-found__home { transition: transform 200ms var(--ease-out); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :root:not([data-a11y-motion='true']) .not-found__home:hover { transform: translateY(-3px); }
+}
+@keyframes cloud-drift { from { transform: translateX(-2.5%); } to { transform: translateX(3.5%); } }

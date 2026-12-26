@@ -15,8 +15,9 @@ function trackingFits(heading: HTMLElement) {
  * Plays each [data-reveal] effect once, when the element scrolls into view.
  * The effects live in scroll-reveal.css. Shown elements are marked with an
  * attribute React does not manage, so re-renders cannot remove it.
+ * Looks for new elements whenever `page` changes.
  */
-export function useScrollReveal() {
+export function useScrollReveal(page?: unknown) {
   // Before the first paint, or the hero would flash before it animates.
   useLayoutEffect(() => {
     const root = document.documentElement
@@ -50,12 +51,12 @@ export function useScrollReveal() {
     // At the very bottom, show anything a jump skipped or that waits near the page edge.
     function onScroll() {
       if (!waiting.size || window.innerHeight + window.scrollY < document.documentElement.scrollHeight - 4) return
-      show([...waiting].filter((el) => el.getBoundingClientRect().top < window.innerHeight))
+      show([...waiting].filter((el) => el.getClientRects().length && el.getBoundingClientRect().top < window.innerHeight))
     }
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => {
       observer.disconnect()
       window.removeEventListener('scroll', onScroll)
     }
-  }, [])
+  }, [page])
 }

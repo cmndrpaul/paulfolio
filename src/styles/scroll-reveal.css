@@ -41,3 +41,13 @@
 @keyframes reveal-tracking {
   from { opacity: 0; transform: translateY(var(--reveal-distance)); letter-spacing: var(--reveal-tracking); }
 }
+
+/* Already played before the page was left (hooks/usePages.ts). Must stay last. */
+.reveal-on [data-reveal][data-revealed='done'],
+.reveal-on [data-revealed='done'] .reveal-word { animation: none; }
+
+/* Moving between pages: the new page fades in under the same header. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-paged]:not([data-a11y-motion='true']) .portfolio-main { animation: page-in 320ms ease-out; }
+}
+@keyframes page-in { from { opacity: 0; } }

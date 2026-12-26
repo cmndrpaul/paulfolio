@@ -21,7 +21,9 @@ function ProjectCard({ project, ...props }: { project: PortfolioProject } & Comp
       </div>
       <div className="project-card__body">
         <p className="project-card__category">{project.category}</p>
-        <h3 id={project.id + '-title'}>{project.name}</h3>
+        <h3 id={project.id + '-title'}>
+          <a className="project-card__link" href={`/projects/${project.id}`}>{project.name}</a>
+        </h3>
         <p className="project-card__description">{project.description}</p>
         <div className="project-card__footer">
           <p>{project.technologies.join(' · ')}</p>

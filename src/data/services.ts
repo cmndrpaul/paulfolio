@@ -22,8 +22,8 @@ export const SERVICES: Service[] = [
     bullets: ['Social media graphics', 'Web and app assets', 'Consistent brand styling'],
   },
   {
-    title: 'Video Editing',
-    description: 'Engaging video edits shaped for your platform, audience, and message.',
-    bullets: ['Clean cuts and pacing', 'Titles and captions', 'Audio and color polish'],
+    title: 'AI Automation',
+    description: 'AI tools and automated workflows that take repetitive work off your hands.',
+    bullets: ['Workflow automation', 'Automatic data entry', 'AI features for your app'],
   },
 ]

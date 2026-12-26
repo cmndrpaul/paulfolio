@@ -1,6 +1,7 @@
 import { useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { ArrowUpRight, EnvelopeSimple, FileText, MapPin, Phone } from '@/components/slab'
 import { BookCallForm, InquiryForm } from '@/components/ContactForms'
+import EmailLink from '@/components/EmailLink'
 import { profile } from '@/data/profile'
 
 const socials = profile.socials.map(({ label, href, iconPath }) => ({
@@ -88,14 +89,14 @@ export default function ContactGrid() {
             Book a call and I will phone you at that time, or answer four questions and I will reply within a working day.
           </p>
 
-          <a className="ct-link ct-link--email" data-reveal="up" href={`mailto:${profile.email}`}>
+          <EmailLink className="ct-link ct-link--email" data-reveal="up">
             <span className="ct-dot" aria-hidden="true"><EnvelopeSimple size={19} /></span>
             <span className="ct-link__text">
               <span className="ct-link__label">Email</span>
               <span className="ct-link__address">{emailUser}@<wbr />{emailDomain}</span>
             </span>
             <ArrowUpRight className="ct-link__arrow" size={16} aria-hidden="true" />
-          </a>
+          </EmailLink>
 
           <ul className="ct-socials" data-reveal="up" role="list">
             {socials.map(({ label, href, iconPath }) => (

@@ -7,7 +7,7 @@ export default function ServicesGrid() {
     <section className="portfolio-section" id="services" aria-labelledby="services-title" tabIndex={-1}>
       <header className="portfolio-heading">
         <h2 id="services-title" data-reveal="tracking">Services</h2>
-        <p data-reveal="up">Web development, graphic design, and video editing.</p>
+        <p data-reveal="up">Web development, graphic design, and AI automation.</p>
       </header>
       <ul className="portfolio-service-cards" role="list">
         {SERVICES.map(({ title, description, bullets }) => (

@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  /** Web3Forms access key for the contact forms. Optional: see src/lib/contact.ts. */
+  /** Replaces the Web3Forms access key of the contact forms. Optional: see src/lib/contact.ts. */
   readonly VITE_WEB3FORMS_KEY?: string
 }
 

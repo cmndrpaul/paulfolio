@@ -1,0 +1,42 @@
+/* Privacy, cookies and terms. Same two columns as Experience: the title and the
+   list of sections stay in place while the text scrolls past them. */
+.legal {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  gap: clamp(32px, 6vw, 88px);
+  padding: clamp(32px, 5vw, 64px) 0 clamp(16px, 4vw, 48px);
+}
+.legal__intro { position: sticky; top: 120px; align-self: start; }
+.legal__label { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.legal h1 { margin-top: 14px; font-size: clamp(36px, 4.4vw, 56px); line-height: 1.05; letter-spacing: -.035em; }
+.legal__date { margin-top: 12px; color: var(--muted); }
+.legal__intro nav { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); }
+.legal__intro ol { list-style: none; }
+.legal__intro li a { display: flex; align-items: baseline; gap: 14px; padding: 9px 0; color: var(--muted); font-size: 16px; line-height: 26px; transition: color 150ms; }
+.legal__intro li a:is(:hover, :focus-visible) { color: var(--navy); }
+.legal__intro li span { color: var(--orange-ink); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.legal__text { max-width: 720px; font-size: 17px; line-height: 1.7; }
+.legal__text section { scroll-margin-top: 24px; }
+.legal__text section + section { margin-top: 44px; padding-top: 44px; border-top: 1px solid var(--line); }
+.legal__text h2 { font-size: clamp(23px, 2.4vw, 28px); line-height: 1.25; letter-spacing: -.02em; }
+.legal__text h3 { margin-top: 24px; font-size: 17px; line-height: 1.5; }
+.legal__text :is(p, ul, table) { margin-top: 16px; }
+.legal__text h3 + p { margin-top: 6px; }
+.legal__text ul { padding-left: 20px; }
+.legal__text li + li { margin-top: 10px; }
+.legal__text li::marker { color: var(--orange-ink); }
+.legal__text a { text-decoration: underline; text-decoration-color: var(--orange-ink); text-decoration-thickness: 2px; text-underline-offset: 4px; overflow-wrap: anywhere; }
+.legal__text a:hover { color: var(--orange-ink); }
+
+.legal__text table { width: 100%; border: 1px solid var(--line-strong); border-radius: 16px; border-spacing: 0; background: var(--paper); font-size: 16px; line-height: 1.55; overflow: hidden; }
+.legal__text :is(th, td) { padding: 14px clamp(12px, 2vw, 20px); text-align: left; vertical-align: top; }
+.legal__text th { border-bottom: 1px solid var(--line); background: var(--tint); color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.legal__text td:last-child { color: var(--muted); }
+.legal__text code { padding: 2px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--tint); font-size: 14px; }
+
+/* Phone and small tablet: title on top, not sticky, like Experience. */
+@media (max-width: 860px) {
+  .legal { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .legal__intro { position: static; }
+}

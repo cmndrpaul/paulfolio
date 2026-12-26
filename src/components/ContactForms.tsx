@@ -1,7 +1,9 @@
-import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import { ArrowRight, CaretDown, CaretLeft, CaretRight, CheckCircle } from '@/components/slab'
+import EmailLink from '@/components/EmailLink'
 import { profile } from '@/data/profile'
-import { sendContact, type SendResult } from '@/lib/contact'
+import { sendContact, sendLimitReached, type SendResult } from '@/lib/contact'
 
 /* ============================================================
    Shared bits
@@ -20,7 +22,44 @@ const HANDOFF = {
   mailto: 'Your email app should open with everything filled in. Press Send there to finish.',
 }
 
+/** Fades `view` out, runs `update` to put the next view in its place, then fades that in while the card resizes. */
+async function swapView(view: HTMLElement, update: () => void) {
+  const panel = view.parentElement
+  const from = panel?.offsetHeight
+  if (!panel || !from) return update() // on the other tab or another page: nobody is watching
+  const still = document.documentElement.dataset.a11yMotion === 'true'
+    || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (!still) {
+    await view.animate({ opacity: 0, transform: 'translateY(-8px)' }, { duration: 200, easing: 'ease-in', fill: 'forwards' }).finished
+  }
+  flushSync(update)
+  if (!still) {
+    const easing = 'cubic-bezier(.22, 1, .36, 1)'
+    panel.animate({ height: [`${from}px`, `${panel.offsetHeight}px`], overflow: ['clip', 'clip'] }, { duration: 450, easing })
+    panel.firstElementChild?.animate({ opacity: [0, 1], transform: ['translateY(12px)', 'none'] }, { duration: 450, easing })
+  }
+  // The new view can start above the screen, as on phones after a long form.
+  const card = panel.parentElement
+  if (card && card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: 'start' })
+}
+
+/** Looks again every second, so the button comes back by itself when the 24 hours are over. */
+function everySecond(look: () => void) {
+  const timer = setInterval(look, 1000)
+  return () => clearInterval(timer)
+}
+
 function Footer({ status, idleText, label }: { status: Status; idleText: string; label: string }) {
+  const limited = useSyncExternalStore(everySecond, sendLimitReached)
+  if (limited && status.kind !== 'sending') {
+    return (
+      <div className="ct-form__footer">
+        <p className="ct-form__status" data-tone="error" role="status">
+          Spamming detected, stop this please! 😄 If you’re a real client, email me at <EmailLink>{profile.email}</EmailLink>.
+        </p>
+      </div>
+    )
+  }
   const text =
     status.kind === 'sending' ? 'Sending…'
     : status.kind === 'handoff' ? HANDOFF[status.via]
@@ -30,21 +69,23 @@ function Footer({ status, idleText, label }: { status: Status; idleText: string;
     <div className="ct-form__footer">
       <p className="ct-form__status" data-tone={status.kind === 'error' ? 'error' : undefined} role="status">{text}</p>
       <button type="submit" className="ct-submit" disabled={status.kind === 'sending'}>
-        {label}<ArrowRight size={18} weight="bold" aria-hidden="true" />
+        {label}
+        {status.kind === 'sending' ? <span className="ct-spinner" aria-hidden="true" /> : <ArrowRight size={18} weight="bold" aria-hidden="true" />}
       </button>
     </div>
   )
 }
 
-function Sent({ title, text, again, onAgain }: { title: string; text: string; again: string; onAgain: () => void }) {
+function Sent({ title, text, again, onAgain }: { title: string; text: string; again: string; onAgain: (view: HTMLElement) => void }) {
   const heading = useRef<HTMLHeadingElement>(null)
-  useEffect(() => heading.current?.focus(), [])
+  const view = useRef<HTMLDivElement>(null)
+  useEffect(() => heading.current?.focus({ preventScroll: true }), [])
   return (
-    <div className="ct-sent">
+    <div className="ct-sent" ref={view}>
       <CheckCircle size={30} weight="fill" aria-hidden="true" />
       <h3 ref={heading} tabIndex={-1}>{title}</h3>
       <p>{text}</p>
-      <button type="button" className="ct-sent__again" onClick={onAgain}>{again}</button>
+      <button type="button" className="ct-sent__again" onClick={() => view.current && onAgain(view.current)}>{again}</button>
     </div>
   )
 }
@@ -183,16 +224,19 @@ export function BookCallForm() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (sendLimitReached()) return setStatus({ kind: 'idle' }) // the footer says why
     if (hour === null) {
       setStatus({ kind: 'error', text: 'Choose a time first.' })
       document.getElementById(timesId)?.querySelector('button')?.focus()
       return
     }
-    const data = new FormData(event.currentTarget)
+    const form = event.currentTarget
+    const data = new FormData(form)
     const name = value(data, 'name')
     const email = value(data, 'email')
     const sentText = `I will phone you on ${longDate(selected)} at ${slotLabel(hour)}, Philippine time.`
-    if (value(data, 'botcheck')) return setStatus({ kind: 'sent', text: sentText })
+    const showSent = () => swapView(form, () => setStatus({ kind: 'sent', text: sentText }))
+    if (value(data, 'botcheck')) return showSent()
     setStatus({ kind: 'sending' })
     let result: SendResult
     try {
@@ -212,11 +256,12 @@ export function BookCallForm() {
     } catch {
       return setStatus({ kind: 'error', text: FAILED })
     }
-    setStatus(result === 'sent' ? { kind: 'sent', text: sentText } : { kind: 'handoff', via: result })
+    if (result === 'sent') return showSent()
+    setStatus({ kind: 'handoff', via: result })
   }
 
   if (status.kind === 'sent') {
-    return <Sent title="Call booked." text={status.text} again="Book another time" onAgain={() => { setHour(null); setStatus({ kind: 'idle' }) }} />
+    return <Sent title="Call booked." text={status.text} again="Book another time" onAgain={(view) => swapView(view, () => { setHour(null); setStatus({ kind: 'idle' }) })} />
   }
 
   return (
@@ -300,7 +345,7 @@ export function BookCallForm() {
    Send an inquiry
    ============================================================ */
 
-const NEEDS = ['Website', 'Web application', 'Graphic design', 'Video editing', 'Something else']
+const NEEDS = ['Website', 'Web application', 'Graphic design', 'AI automation', 'Something else']
 const BUDGETS = ['Under ₱25,000', '₱25,000 to ₱75,000', '₱75,000 to ₱250,000', 'Over ₱250,000', 'Not sure yet']
 const DEADLINES = ['Within 2 weeks', 'Within a month', '1 to 3 months', 'No fixed date']
 
@@ -310,11 +355,14 @@ export function InquiryForm() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const data = new FormData(event.currentTarget)
+    if (sendLimitReached()) return setStatus({ kind: 'idle' }) // the footer says why
+    const form = event.currentTarget
+    const data = new FormData(form)
     const name = value(data, 'name')
     const email = value(data, 'email')
     const sentText = `I will reply to ${email} within a working day.`
-    if (value(data, 'botcheck')) return setStatus({ kind: 'sent', text: sentText })
+    const showSent = () => swapView(form, () => setStatus({ kind: 'sent', text: sentText }))
+    if (value(data, 'botcheck')) return showSent()
     setStatus({ kind: 'sending' })
     let result: SendResult
     try {
@@ -335,11 +383,12 @@ export function InquiryForm() {
     } catch {
       return setStatus({ kind: 'error', text: FAILED })
     }
-    setStatus(result === 'sent' ? { kind: 'sent', text: sentText } : { kind: 'handoff', via: result })
+    if (result === 'sent') return showSent()
+    setStatus({ kind: 'handoff', via: result })
   }
 
   if (status.kind === 'sent') {
-    return <Sent title="Inquiry sent." text={status.text} again="Send another inquiry" onAgain={() => { setFormKey((k) => k + 1); setStatus({ kind: 'idle' }) }} />
+    return <Sent title="Inquiry sent." text={status.text} again="Send another inquiry" onAgain={(view) => swapView(view, () => { setFormKey((k) => k + 1); setStatus({ kind: 'idle' }) })} />
   }
 
   return (
