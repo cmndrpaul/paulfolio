@@ -17,6 +17,10 @@
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/png" href="/favicon-192.png" sizes="192x192" />
 
+    <!-- The home photo, asked for before the scripts run. Taken out of every other page by vite.config.ts. -->
+    <link rel="preload" as="image" href="/portrait-800.webp" media="(max-width: 600px)" fetchpriority="high" />
+    <link rel="preload" as="image" href="/portrait.webp" media="not all and (max-width: 600px)" fetchpriority="high" />
+
     <meta http-equiv="X-Content-Type-Options" content="nosniff" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
 

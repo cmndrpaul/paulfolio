@@ -44,8 +44,12 @@ export default function Home() {
           </dl>
         </div>
         <div className="jp-hero__photo" data-reveal="up">
-          <img src="/portrait.webp" alt="Portrait of John Paul Gonzaga in a black suit and tie"
-            width="1119" height="1399" fetchPriority="high" />
+          {/* index.html fetches these early: keep the files and widths the same in both. */}
+          <picture>
+            <source media="(max-width: 600px)" srcSet="/portrait-800.webp" />
+            <img src="/portrait.webp" alt="Portrait of John Paul Gonzaga in a black suit and tie"
+              width="1119" height="1399" fetchPriority="high" />
+          </picture>
         </div>
       </section>
       <section className="portfolio-tools" aria-label="Tools I work with">

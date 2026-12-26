@@ -11,7 +11,8 @@ const SITE = 'https://johnpaulgonzaga.vercel.app'
     its title, address and image rather than the home page's. Also fills the sitemap. */
 function writePages() {
   const dist = (path: string) => fileURLToPath(new URL(`./dist/${path}`, import.meta.url))
-  const home = readFileSync(dist('index.html'), 'utf8')
+  // Without the early fetch of the home photo, which these pages do not show.
+  const home = readFileSync(dist('index.html'), 'utf8').replace(/\s*<link rel="preload" as="image"[^>]*>/g, '')
 
   const pages = [
     ...portfolioProjects.map(({ id, name, description, imageBase, previewWidths }) => (

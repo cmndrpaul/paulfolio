@@ -3,7 +3,7 @@ body { overflow-x: clip; animation: none; }
 
 .portfolio-shell {
   --portfolio-width: 1240px;
-  --portfolio-gutter: clamp(16px, 4vw, 48px);
+  --portfolio-gutter: clamp(24px, 4vw, 48px);
   --portfolio-grain: url('/grain.webp');
   --portfolio-accent-ink: #fff;
   --portfolio-nav-hover: rgba(11, 30, 63, .055);
@@ -453,7 +453,6 @@ a.project-card__action { position: relative; z-index: 1; }
     place-content: center;
     width: 44px;
     height: 44px;
-    margin-right: -10px; /* the lines, not the tap area, end where the content does */
     border-radius: 50%;
   }
   /* Not on touch screens, where it would stay on after a tap. */
@@ -536,6 +535,9 @@ a.project-card__action { position: relative; z-index: 1; }
     color: var(--portfolio-accent-ink);
   }
 }
+
+/* Keeps the name on one line on the smallest phones. */
+@media (max-width: 345px) { .portfolio-header .portfolio-brand { font-size: .9rem; } }
 
 /* Below this width the back-to-top button reaches the footer's last line. */
 @media (max-width: 1408px) {
