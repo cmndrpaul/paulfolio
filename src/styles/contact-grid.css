@@ -276,6 +276,10 @@
   .ct-select select::picker-icon { display: none; }
   .ct-select:has(select:open) svg { rotate: 180deg; }
   .ct-select ::picker(select) {
+    /* Chrome's default opens toward the roomier side. Open downward, and go up only
+       when the whole list does not fit below. */
+    position-try-order: normal;
+    max-block-size: 60vh; /* not the default "stretch", which squeezes the list instead of flipping it */
     margin-block: 6px;
     padding: 6px;
     border: 1px solid var(--line-strong);
