@@ -33,7 +33,8 @@ export default function Home() {
                 <path d="M3 11L11 3M4.5 3H11v6.5" />
               </svg>
             </MagneticLink>
-            <a className="jp-hero__btn" href="/JOHNPAULGONZAGA%20-%20RESUME.pdf" target="_blank" rel="noopener noreferrer">
+            <a className="jp-hero__btn" href="/JOHNPAULGONZAGA%20-%20RESUME.pdf" target="_blank" rel="noopener noreferrer"
+              onClick={(event) => event.currentTarget.focus()}>{/* Safari does not focus tapped links itself. */}
               Open CV
             </a>
           </div>

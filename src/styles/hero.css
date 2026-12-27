@@ -50,6 +50,8 @@
 .jp-hero__btn { min-height: 52px; padding: 0 22px; border: 1px solid var(--btn-line); border-radius: 26px; display: inline-flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 600; color: var(--ink); text-decoration: none; }
 .jp-hero__btn:hover { border-color: var(--ink); }
 .jp-hero__btn--main { border-color: var(--bronze); background: var(--bronze); color: var(--btn-ink); }
+/* The same thin gold ring as the project cards, on the button that opens a new tab. */
+.jp-hero__btn[target]:is(:active, :focus:not(:focus-visible)) { border-color: var(--btn-line); outline: 1px solid var(--orange-ink); outline-offset: 3px; }
 .jp-hero__btn--main:hover { border-color: var(--btn-hover); background: var(--btn-hover); }
 .jp-hero__btn:focus-visible { border-radius: 26px; outline: 3px solid var(--bronze); outline-offset: 3px; }
 .jp-hero .jp-hero__stats { margin-top: 40px; display: grid; grid-template-columns: 274fr 246fr 232fr; border-block: 1px solid var(--line); }
