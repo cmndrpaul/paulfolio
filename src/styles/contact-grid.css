@@ -249,7 +249,8 @@
 }
 .ct-field input::placeholder { color: var(--muted); }
 .ct-field :is(input, select):focus { outline: none; }
-.ct-field :is(input, select):focus-visible {
+/* A tapped or clicked dropdown does not count as focus-visible, so it matches on focus. */
+.ct-field :is(input:focus-visible, select:focus) {
   border-color: var(--navy);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--orange) 55%, transparent);
 }
@@ -275,6 +276,8 @@
   .ct-select select:hover { background: var(--white); }
   .ct-select select::picker-icon { display: none; }
   .ct-select:has(select:open) svg { rotate: 180deg; }
+  /* While the list is open, focus sits on an option, so the box keeps its ring this way. */
+  .ct-field select:open { border-color: var(--navy); box-shadow: 0 0 0 3px color-mix(in srgb, var(--orange) 55%, transparent); }
   .ct-select ::picker(select) {
     /* Chrome's default opens toward the roomier side. Open downward, and go up only
        when the whole list does not fit below. */
