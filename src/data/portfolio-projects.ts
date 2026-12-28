@@ -14,6 +14,15 @@ export type PortfolioProject = {
 
 export const portfolioProjects: PortfolioProject[] = [
   {
+    id: 'linis',
+    name: 'Linis',
+    technologies: ['Web App', 'Neon'],
+    category: 'Booking system',
+    description: 'A booking app for home services, where the first cleaner to accept gets the job.',
+    details: 'A booking web app that works like a ride-hailing app, but for home services such as room cleaning, repairs, and renovation work. Customers pick a service and a schedule from their own account. Cleaners sign in to a separate account and take bookings on a first come, first served basis.',
+    imageBase: '/projects/linis',
+  },
+  {
     id: 'balikan',
     name: 'Balikan',
     technologies: ['Next.js', 'Supabase', 'Gemini'],
@@ -82,6 +91,15 @@ export const portfolioProjects: PortfolioProject[] = [
     websiteUrl: 'https://qr-attendance-eta-three.vercel.app/',
   },
   {
+    id: 'school-management',
+    name: 'School Management System',
+    technologies: ['Next.js', 'PostgreSQL'],
+    category: 'School administration',
+    description: 'A school platform for enrollment, attendance, grades, and DepEd forms.',
+    details: 'A school management system for a Philippine elementary school, from Kindergarten to Grade 6. It brings student records, enrollment, sections, attendance, grades, and announcements together, with access set by role for staff and parents.',
+    imageBase: '/projects/school-management',
+  },
+  {
     id: 'commonplace',
     name: 'Commonplace',
     technologies: ['TypeScript', 'Next.js', 'Tailwind CSS', 'Supabase'],
@@ -90,15 +108,6 @@ export const portfolioProjects: PortfolioProject[] = [
     details: 'A community library for school, programming, and research projects. Members publish their work with images and files, and others can search by category, then like, bookmark, and comment on what they find. Every contributor has a public profile.',
     imageBase: '/projects/commonplace-image',
     websiteUrl: 'https://commonplace-dun-two.vercel.app/',
-  },
-  {
-    id: 'school-management',
-    name: 'School Management System',
-    technologies: ['Next.js', 'PostgreSQL'],
-    category: 'School administration',
-    description: 'A school platform for enrollment, attendance, grades, and DepEd forms.',
-    details: 'A school management system for a Philippine elementary school, from Kindergarten to Grade 6. It brings student records, enrollment, sections, attendance, grades, and announcements together, with access set by role for staff and parents.',
-    imageBase: '/projects/school-management',
   },
   {
     id: 'cvsufound',
