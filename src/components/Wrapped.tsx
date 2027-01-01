@@ -3,6 +3,7 @@ import {
   ArrowCounterClockwise, ArrowLeft, ArrowRight, ArrowUpRight, Check, LinkSimple, Pause, Play, SpeakerHigh, SpeakerSlash, X,
 } from '@/components/slab'
 import WrappedSong from '@/components/WrappedSong'
+import { playPageTurn } from '@/lib/page-turn'
 import { portfolioProjects, type PortfolioProject } from '@/data/portfolio-projects'
 import { DAYS_2026, PROJECT_IDS, TOTAL_2025 } from '@/data/wrapped'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
@@ -179,6 +180,13 @@ export default function Wrapped() {
 
   useEffect(() => main.current?.focus({ preventScroll: true }), [])
 
+  const lastPage = useRef(at)
+  useEffect(() => {
+    if (lastPage.current === at) return
+    lastPage.current = at
+    if (music) playPageTurn()
+  }, [at, music])
+
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.altKey || event.ctrlKey || event.metaKey) return
@@ -237,7 +245,7 @@ export default function Wrapped() {
           <p>John Paul Gonzaga</p>
           <span className="wr-count"><span className="sr-only">Slide </span>{String(at + 1).padStart(2, '0')} / {String(COUNT).padStart(2, '0')}</span>
           {songFits && (
-            <button type="button" aria-label={music ? 'Turn music off' : 'Turn music on'} onClick={() => setSong((n) => (n ? 0 : 1))}>
+            <button type="button" aria-label={music ? 'Turn sound off' : 'Turn sound on'} onClick={() => setSong((n) => (n ? 0 : 1))}>
               {music ? <SpeakerHigh size={20} /> : <SpeakerSlash size={20} />}
             </button>
           )}

@@ -19,6 +19,7 @@ export default function WrappedSong({ on, run, onStart }: { on: boolean; run: nu
     if (!on || !song) return
     setFailed(false)
     if (song.error) song.load()
+    song.volume = .8 // iPhones ignore this and use the phone's own volume
     song.currentTime = 0
     song.play().catch(() => {}) // a broken file reaches onError; a refused autoplay just leaves the play button
     return () => song.pause()
