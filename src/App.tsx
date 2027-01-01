@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { lazy, memo, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { ArrowRight, ArrowUp, EnvelopeSimple } from '@/components/slab'
 import EmailLink from '@/components/EmailLink'
 import MagneticLink from '@/components/MagneticLink'
@@ -12,6 +12,7 @@ import ContactGrid from '@/components/ContactGrid'
 import ProjectPage from '@/components/ProjectPage'
 import LegalPage from '@/components/LegalPage'
 import NotFound from '@/components/NotFound'
+import WrappedCard from '@/components/WrappedCard'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { usePages } from '@/hooks/usePages'
 import { useScrollReveal } from '@/hooks/useScrollReveal'
@@ -19,6 +20,8 @@ import { profile } from '@/data/profile'
 import { SERVICES } from '@/data/services'
 import { legalPages } from '@/data/legal'
 import { isProject } from '@/lib/pages'
+
+const Wrapped = lazy(() => import('@/components/Wrapped'))
 
 const navigation = [
   ['home', 'Home'],
@@ -36,6 +39,7 @@ const PortfolioContent = memo(function PortfolioContent() {
   return (
     <>
       <Home />
+      <WrappedCard />
       <GitHubContributions />
       <ProjectsGrid />
       <ServicesGrid />
@@ -169,6 +173,7 @@ export default function App() {
       )}
       {page && (isProject(page) ? <ProjectPage key={page.id} project={page} />
         : page.id === '404' ? <NotFound />
+        : page.id === 'wrapped' ? <Suspense fallback={null}><Wrapped /></Suspense>
         : <LegalPage key={page.id} page={page} />)}
       <footer className="portfolio-footer">
         <div className="portfolio-footer__inner">

@@ -44,7 +44,7 @@ export function usePages() {
         else window.scrollTo({ top: 0, behavior: 'instant' })
         document.getElementById('main-content')?.focus({ preventScroll: true })
       }
-      openedCard = link.closest('.project-card, .project-page__more') ? link : undefined
+      openedCard = link.closest('.project-card, .project-page__more, .wrapped-card') ? link : undefined
       if (!openedCard) return open()
       // Long enough to see the ring around the card. Safari does not focus tapped links itself.
       openedCard.focus({ preventScroll: true })

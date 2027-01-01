@@ -4,6 +4,7 @@ import { fileURLToPath, URL } from 'node:url'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { portfolioProjects } from './src/data/portfolio-projects'
 import { legalPages } from './src/data/legal'
+import { wrapped } from './src/data/wrapped'
 
 const SITE = 'https://johnpaulgonzaga.vercel.app'
 
@@ -17,6 +18,7 @@ function writePages() {
   const pages = [
     ...portfolioProjects.map(({ id, name, description, imageBase, previewWidths }) => (
       { path: `projects/${id}`, name, description, image: `${SITE}${imageBase}-${Math.max(...(previewWidths ?? [1200]))}.webp` })),
+    { path: wrapped.id, name: wrapped.name, description: wrapped.description, image: `${SITE}/wrapped.jpg` },
     ...legalPages.map(({ id, name, description }) => ({ path: id, name, description, image: undefined })),
   ]
   for (const { path, name, description, image } of pages) {
