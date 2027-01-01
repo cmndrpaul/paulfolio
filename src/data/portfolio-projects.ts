@@ -14,6 +14,25 @@ export type PortfolioProject = {
 
 export const portfolioProjects: PortfolioProject[] = [
   {
+    id: 'jumpstart-global',
+    name: 'Jumpstart Global',
+    technologies: ['React', 'Laravel', 'MySQL'],
+    category: 'E-commerce and MLM',
+    description: 'An online store and MLM system for a Philippine wellness company.',
+    details: 'Jumpstart Global is an online store and multi-level marketing (MLM) management system for a Philippine wellness company. Customers can shop without an account, while distributors manage their orders, team and earnings in their own portal. The system tracks the binary tree and Unilevel network, and automatically calculates commissions such as Direct Referral, Binary Matching, Unilevel and Pass-Up. Stockists handle orders for their area, and the company runs products, payments, payouts and reports from one admin dashboard. Built with React, Laravel and MySQL. It is currently in pre-launch.',
+    imageBase: '/projects/jumpstart-global',
+  },
+  {
+    id: 'tryretry',
+    name: 'Tryretry',
+    technologies: ['Web App', 'Supabase'],
+    category: 'Learning platform',
+    description: 'Learn to code by doing, with unlimited tries and clear answers.',
+    details: 'Tryretry is a free web app where anyone can learn programming by doing. Lessons are short and interactive, with real code that runs right in the browser. You get unlimited tries, and every wrong answer comes with an explanation. It covers SQL, PostgreSQL, MySQL and Python from Beginner to Expert, plus job paths for Data Engineer, Data Scientist and Software Engineer. Each course ends with a project you can download and a certificate with your name on it. New courses are still being added.',
+    imageBase: '/projects/tryretry',
+    websiteUrl: 'https://tryretry-cmndrpaul.vercel.app/',
+  },
+  {
     id: 'linis',
     name: 'Linis',
     technologies: ['Web App', 'Neon'],
@@ -71,16 +90,6 @@ export const portfolioProjects: PortfolioProject[] = [
     websiteUrl: 'https://miracle-cafe-cmndrpaul.vercel.app/',
   },
   {
-    id: 'smokeless-usage',
-    name: 'SmokeLess Usage',
-    technologies: ['Dart', 'Flutter', 'SQLite'],
-    category: 'Habit tracking',
-    description: 'A daily cigarette tracker that helps users record their smoking and see patterns in their routine.',
-    details: 'An offline Android app for people who want to smoke less. Each cigarette is logged in a tap, and a taper plan, reminders, health milestones, and daily tips help along the way. Data stays on the phone, with no account needed, in English or Taglish.',
-    imageBase: '/projects/smokeless-app',
-    websiteUrl: 'https://smokeless-cmndrpaul.pages.dev/',
-  },
-  {
     id: 'qr-attendance',
     name: 'QR Attendance',
     technologies: ['Dart', 'Flutter', 'SQLite'],
@@ -89,6 +98,16 @@ export const portfolioProjects: PortfolioProject[] = [
     details: 'An offline-first Android app for student attendance. Add your roster, share or print each student\'s QR code, then scan to record their time-in, with duplicate check-ins blocked. Attendance can be reviewed by date and exported as a CSV file.',
     imageBase: '/projects/qr-attendance',
     websiteUrl: 'https://qr-attendance-eta-three.vercel.app/',
+  },
+  {
+    id: 'smokeless-usage',
+    name: 'SmokeLess Usage',
+    technologies: ['Dart', 'Flutter', 'SQLite'],
+    category: 'Habit tracking',
+    description: 'A daily cigarette tracker that helps users record their smoking and see patterns in their routine.',
+    details: 'An offline Android app for people who want to smoke less. Each cigarette is logged in a tap, and a taper plan, reminders, health milestones, and daily tips help along the way. Data stays on the phone, with no account needed, in English or Taglish.',
+    imageBase: '/projects/smokeless-app',
+    websiteUrl: 'https://smokeless-cmndrpaul.pages.dev/',
   },
   {
     id: 'school-management',
