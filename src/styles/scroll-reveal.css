@@ -10,6 +10,7 @@
   --reveal-distance: 24px;
   --reveal-gap: 80ms;         /* between cards */
   --reveal-word-gap: 70ms;    /* between words of the main heading */
+  --count-time: 1.6s;         /* numbers counting up */
   --reveal-tracking: .02em;   /* letter spacing section headings start from */
   --reveal-ease: cubic-bezier(.22, 1, .36, 1);
 }
@@ -30,6 +31,22 @@
   }
 }
 
+/* Numbers count up from 0. The drawn number stays on top of its see-through real text:
+   switching between the two at the end would flicker. */
+@property --count { syntax: '<integer>'; inherits: true; initial-value: 0; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .reveal-on .count-up { --count: var(--to); position: relative; color: transparent; }
+  .reveal-on .count-up::before {
+    content: counter(count) attr(data-suffix);
+    content: counter(count) attr(data-suffix) / '';
+    counter-reset: count var(--count);
+    position: absolute;
+    color: var(--navy);
+  }
+  .reveal-on [data-revealed] .count-up { animation: count-up var(--count-time) ease-out .25s backwards; }
+}
+@keyframes count-up { from { --count: 0; } }
+
 /* Tracking in: section headings. Phones keep the plain fade up. */
 @media screen and (min-width: 480px) and (prefers-reduced-motion: no-preference) {
   .reveal-on [data-reveal='tracking'][data-revealed] { animation-name: reveal-tracking; }
@@ -44,7 +61,7 @@
 
 /* Already played before the page was left (hooks/usePages.ts). Must stay last. */
 .reveal-on [data-reveal][data-revealed='done'],
-.reveal-on [data-revealed='done'] .reveal-word { animation: none; }
+.reveal-on [data-revealed='done'] :is(.reveal-word, .count-up) { animation: none; }
 
 /* Moving between pages: the new page fades in under the same header. */
 @media (prefers-reduced-motion: no-preference) {

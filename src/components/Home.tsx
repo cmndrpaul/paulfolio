@@ -13,6 +13,13 @@ function Words({ text, first = 0 }: { text: string; first?: number }) {
   ))
 }
 
+/** A number such as 10+ counts up from 0 (scroll-reveal.css). The real text never changes. */
+function Stat({ value }: { value: string }) {
+  const [, number, suffix] = /^(\d+)(\D*)$/.exec(value) ?? []
+  if (!number) return <dd>{value}</dd>
+  return <dd className="count-up" data-suffix={suffix} style={{ '--to': number } as CSSProperties}>{value}</dd>
+}
+
 export default function Home() {
   const { line1, line2 } = profile.displayName
   return (
@@ -40,7 +47,7 @@ export default function Home() {
           </div>
           <dl className="jp-hero__stats" data-reveal="up">
             {profile.stats.map(({ value, label }) => (
-              <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+              <div key={label}><dt>{label}</dt><Stat value={value} /></div>
             ))}
           </dl>
         </div>
