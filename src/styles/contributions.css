@@ -35,7 +35,14 @@
 .contributions__controls a { display: inline-flex; align-items: center; gap: 3px; font-size: .9em; font-weight: 650; }
 .contributions__controls a:hover { color: var(--orange-ink); }
 
-.contributions__scroll { overflow-x: auto; padding: 4px 0; }
+.contributions__scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 8px;
+  margin: -4px -8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
 .contributions__grid {
   display: grid;
   min-width: 690px;
