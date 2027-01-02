@@ -45,6 +45,10 @@
   background: var(--paper);
   box-shadow: var(--shadow-card);
 }
+/* The story pops and fades in when it opens. */
+.wr-card, .wrapped > .wr-song { animation: wr-pop .55s cubic-bezier(.34, 1.4, .64, 1) both; }
+@keyframes wr-pop { from { opacity: 0; scale: .9; } }
+
 .wr-progress, .wr-top, .wr-bottom { flex: none; margin-inline: 6cqw; }
 .wr-progress { display: flex; gap: 5px; padding-top: 20px; }
 .wr-progress span { flex: 1; height: 3px; overflow: hidden; border-radius: 3px; background: var(--line-strong); }

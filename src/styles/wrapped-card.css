@@ -1,4 +1,7 @@
 /* The "2026 Wrapped" card on the home page. */
+/* A plain screen for the moment Wrapped is still downloading. */
+.wr-loading { position: fixed; inset: 0; z-index: 20; background: var(--cream); }
+
 .wrapped-card {
   position: relative;
   display: flex;

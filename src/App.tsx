@@ -20,8 +20,9 @@ import { profile } from '@/data/profile'
 import { SERVICES } from '@/data/services'
 import { legalPages } from '@/data/legal'
 import { isProject } from '@/lib/pages'
+import { loadWrapped } from '@/lib/load-wrapped'
 
-const Wrapped = lazy(() => import('@/components/Wrapped'))
+const Wrapped = lazy(loadWrapped)
 
 const navigation = [
   ['home', 'Home'],
@@ -173,7 +174,7 @@ export default function App({ path = window.location.pathname }: { path?: string
       )}
       {page && (isProject(page) ? <ProjectPage key={page.id} project={page} />
         : page.id === '404' ? <NotFound />
-        : page.id === 'wrapped' ? <Suspense fallback={null}><Wrapped /></Suspense>
+        : page.id === 'wrapped' ? <Suspense fallback={<div className="wr-loading" />}><Wrapped /></Suspense>
         : <LegalPage key={page.id} page={page} />)}
       <footer className="portfolio-footer">
         <div className="portfolio-footer__inner">
