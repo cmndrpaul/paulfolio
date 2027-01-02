@@ -2,6 +2,7 @@ import { lazy, memo, Suspense, useEffect, useRef, useState, type CSSProperties }
 import { ArrowRight, ArrowUp, EnvelopeSimple } from '@/components/slab'
 import EmailLink from '@/components/EmailLink'
 import MagneticLink from '@/components/MagneticLink'
+import SoundButton from '@/components/SoundButton'
 import ThemeButton from '@/components/ThemeButton'
 import Home from '@/components/Home'
 import GitHubContributions from '@/components/GitHubContributions'
@@ -21,6 +22,7 @@ import { SERVICES } from '@/data/services'
 import { legalPages } from '@/data/legal'
 import { isProject } from '@/lib/pages'
 import { loadWrapped } from '@/lib/load-wrapped'
+import { initUiSounds } from '@/lib/ui-sounds'
 
 const Wrapped = lazy(loadWrapped)
 
@@ -79,6 +81,8 @@ export default function App({ path = window.location.pathname }: { path?: string
   useEffect(() => {
     document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
   }, [])
+
+  useEffect(() => initUiSounds(), [])
 
   useEffect(() => {
     document.title = page ? `${page.name} — John Paul Gonzaga` : 'John Paul Gonzaga (cmndrpaul) — Portfolio'
@@ -148,6 +152,7 @@ export default function App({ path = window.location.pathname }: { path?: string
             </div>
           </div>
           <div className="portfolio-header__actions">
+            <SoundButton className="portfolio-sound" />
             <ThemeButton className="portfolio-theme" />
             <MagneticLink className="portfolio-contact" href={`${home}#contact`}>
               Let’s Talk <ArrowRight size={15} aria-hidden="true" />

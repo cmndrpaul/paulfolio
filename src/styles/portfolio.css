@@ -117,7 +117,8 @@ body { overflow-x: clip; animation: none; }
 .portfolio-contact:is(:hover, :focus-visible) {
   box-shadow: 0 5px 12px -5px color-mix(in srgb, var(--orange-ink) 65%, transparent);
 }
-.portfolio-theme.theme-btn {
+.portfolio-theme.theme-btn,
+.portfolio-sound.sound-btn {
   --tg-bg: var(--paper);
   display: grid;
   place-items: center;
@@ -413,8 +414,8 @@ a.project-card__action { position: relative; z-index: 1; }
   .project-more button:hover { border-color: var(--orange-ink); box-shadow: 0 0 0 1px var(--orange-ink); }
   .portfolio-service-card:hover { border-color: var(--orange-ink); }
   /* The project cards' shadow colors, sized for a small button. */
-  .portfolio-theme.theme-btn:hover { border-color: var(--orange-ink); box-shadow: 0 8px 12px -5px rgba(4, 7, 15, .5); }
-  [data-theme='dark'] .portfolio-theme.theme-btn:hover { box-shadow: 0 8px 12px -4px #000; }
+  :is(.portfolio-theme.theme-btn, .portfolio-sound.sound-btn):hover { border-color: var(--orange-ink); box-shadow: 0 8px 12px -5px rgba(4, 7, 15, .5); }
+  [data-theme='dark'] :is(.portfolio-theme.theme-btn, .portfolio-sound.sound-btn):hover { box-shadow: 0 8px 12px -4px #000; }
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -422,7 +423,7 @@ a.project-card__action { position: relative; z-index: 1; }
     transition: border-color 180ms, box-shadow 200ms, transform 200ms var(--ease-out);
   }
   :root:not([data-a11y-motion='true']) :is(.project-card, .project-page__more a, .project-more button):hover { transform: translateY(-3px); }
-  :root:not([data-a11y-motion='true']) .portfolio-theme:hover { transform: translateY(-1.5px); }
+  :root:not([data-a11y-motion='true']) :is(.portfolio-theme, .portfolio-sound):hover { transform: translateY(-1.5px); }
   :root:not([data-a11y-motion='true']) .project-card__preview img {
     transition: transform 240ms var(--ease-out);
   }
@@ -568,7 +569,7 @@ a.project-card__action { position: relative; z-index: 1; }
     position: absolute;
     inset: -8px -10px;
   }
-  .portfolio-header__actions > .portfolio-theme,
+  .portfolio-header__actions > :is(.portfolio-theme, .portfolio-sound),
   .portfolio-magnetic a { position: relative; z-index: 1; }
   :root:not([data-a11y-motion='true']) .portfolio-magnetic a {
     translate: var(--magnetic-offset, 0px 0px);

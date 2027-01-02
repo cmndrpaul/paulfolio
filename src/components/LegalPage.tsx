@@ -40,10 +40,11 @@ const CONTENT: Record<Legal['id'], [id: string, title: string, body: ReactNode][
   cookies: [
     ['cookies', 'Cookies', <p>This site does not set any cookies, so there is nothing to accept or refuse.</p>],
     ['storage', 'What stays in your browser', <>
-      <p>The site keeps two small notes in your browser’s own storage. They are never sent to me or anyone else.</p>
+      <p>The site keeps three small notes in your browser’s own storage. They are never sent to me or anyone else.</p>
       <table>
         <thead><tr><th scope="col">Name</th><th scope="col">What it does</th><th scope="col">Lasts</th></tr></thead>
         <tbody><tr><td><code>theme</code></td><td>Remembers light or dark mode after you switch it.</td><td>Until you clear it</td></tr>
+          <tr><td><code>sounds</code></td><td>Remembers whether button and link sound effects are on or off.</td><td>Until you clear it</td></tr>
           <tr><td><code>sent</code></td><td>Counts the messages you send through the forms, to limit spam to five in 24 hours. It holds only a time and a number.</td><td>The count starts over after 24 hours. The note stays until you clear it</td></tr></tbody>
       </table>
     </>],
