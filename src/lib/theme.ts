@@ -12,7 +12,7 @@ const KEY = 'theme'
 let hasManualTheme = false
 
 export function getTheme(): Theme {
-  return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
+  return typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
 }
 
 function updateTheme(theme: Theme) {

@@ -75,6 +75,7 @@
         var systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         var savedTheme;
         try { savedTheme = localStorage.getItem('theme'); } catch {}
+        document.documentElement.classList.add('starting'); // hides the static copy until the app replaces it
         document.documentElement.dataset.theme =
           savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : systemTheme;
       })();

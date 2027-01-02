@@ -49,8 +49,8 @@ const PortfolioContent = memo(function PortfolioContent() {
   )
 })
 
-export default function App() {
-  const page = usePages()
+export default function App({ path = window.location.pathname }: { path?: string }) {
+  const page = usePages(path)
   const pageSection = page && (isProject(page) ? 'projects' : '') // the menu item to mark
   useScrollReveal(page)
   // Built on the first visit, then only hidden, so coming back to it is instant.

@@ -50,6 +50,8 @@ body {
 #root {
   isolation: isolate;
 }
+/* The copy of the page in the HTML (vite.config.ts): never seen unless the script fails to load. */
+.starting [data-static] { display: none; }
 
 img, svg {
   display: block;

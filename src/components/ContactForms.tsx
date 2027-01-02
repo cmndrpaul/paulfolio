@@ -50,7 +50,7 @@ function everySecond(look: () => void) {
 }
 
 function Footer({ status, idleText, label }: { status: Status; idleText: string; label: string }) {
-  const limited = useSyncExternalStore(everySecond, sendLimitReached)
+  const limited = useSyncExternalStore(everySecond, sendLimitReached, () => false)
   if (limited && status.kind !== 'sending') {
     return (
       <div className="ct-form__footer">

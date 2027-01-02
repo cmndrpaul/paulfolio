@@ -7,8 +7,8 @@ import { notFound, pageAt } from '@/lib/pages'
  * Returns the page in the address bar, or undefined on the home page. The
  * home page stays in the DOM while hidden, so going back to it is instant.
  */
-export function usePages() {
-  const [page, setPage] = useState(() => pageAt(window.location.pathname))
+export function usePages(path: string) {
+  const [page, setPage] = useState(() => pageAt(path))
 
   useEffect(() => {
     let shown = pageAt(window.location.pathname)
